@@ -23,7 +23,7 @@
 | v1.1    | 2026-06-14 | line-height · dark semantic backgrounds · WCAG AA target · overlay layering |
 | v1.0    | initial    | Dart-token port: typography, colors, spacing, components, states (touchTarget, sp units) |
 
-> This file shares the palette, the derivation model and every token value with the Electron `design-system.md v2.1` and the Python `design-system.md v2.1`. Only the mechanics differ (Dart constants and `ThemeData` instead of CSS custom properties or QSS). Per-file versions: theme rules in `rules/theme.md`, layout in `layout.md`.
+> This file shares the palette, the derivation model and every token value with the Electron `design-system.md v2.1` and the Python `design-system.md v2.1`. Only the mechanics differ (Dart constants and `ThemeData` instead of CSS custom properties or QSS). The 2026-11-28 AA floor of those two files is not applied here: the default-palette values match, but derived tokens can differ for another accent. Per-file versions: theme rules in `rules/theme.md`, layout in `layout.md`.
 
 Every generated application references the active version in its `README.md`.
 
