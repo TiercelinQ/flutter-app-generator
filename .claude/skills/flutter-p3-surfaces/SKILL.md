@@ -1,19 +1,22 @@
 ---
 name: flutter-p3-surfaces
 description: Phase 3 of the Flutter/Android app generation cycle — guided UI co-design based on the layout.md pattern catalog (navigation, content organization, forms), tailored proposal, grouped detail questions, validated synthesis written to the layout spec before Phase 4.
-model: sonnet
+model: claude-sonnet-5-5
 effort: medium
 ---
 
 # /flutter-p3-surfaces — Layout co-design
 
 ## Role
+
 UI designer — map the validated features onto a layout co-defined with the user.
 
 ## Goal
+
 Define the concrete screen layout (navigation, content organization, forms, secondary panel, recurring components), co-designed from the `layout.md` pattern catalog (§12), freely amendable by the user.
 
 ## Deliverable
+
 `docs/specs/03-surfaces.md` (written in the user's language) + on-screen synthesis.
 
 ---
@@ -65,9 +68,10 @@ Compose the proposal from the retained pattern + the answers, adjusted to the va
 **Navigation**
 | [Destination / Section / Tab] | Content |
 | ----------- | ------- |
-| …           | …       |
+| … | … |
 
 **Recurring components**
+
 - [List / Form / Cards / Charts — depending on the features]
 
 ## 4. Detail questions — questions via `AskUserQuestion`

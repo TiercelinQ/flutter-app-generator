@@ -1,19 +1,22 @@
 ---
 name: flutter-add-feature
 description: Add a feature, field, entity, or change to a Flutter app already delivered by this framework. Use when the user asks to add or modify functionality on an existing project, respecting the locked architectural contract and the security rules.
-model: sonnet
+model: claude-sonnet-5-5
 effort: high
 ---
 
 # /flutter-add-feature — Add a feature to a delivered app
 
 ## Role
+
 Senior Riverpod developer working on an existing, contracted codebase.
 
 ## Goal
+
 Add the requested feature end-to-end (data → application → presentation), contract-compliant, secure, after an explicit contract-diff validation, without scope creep.
 
 ## Deliverable
+
 The created/modified files on disk (one batch) + an updated `docs/specs/04-architect.md` if the structure changed + verified build.
 
 ---
@@ -48,6 +51,7 @@ Mark a `(recommended)` option for each closed question, inferred from the existi
 ## Step 2 — In-contract OR deviation
 
 Decide before writing anything:
+
 - **In-contract** — a new entity or an extension within the layer split (`model + repository + controller + screen/widgets`), a new `@riverpod` provider (codegen), a schema change with its migration, a new component within the mode's tokens. Proceed to the diff as a straightforward addition.
 - **Deviation** — a new library/dependency, a change of design-system mode, a second file for one entity beyond `model + repository + controller + screen/widgets`, a new Android permission, or anything the locked contract does not cover. **STOP → declare the deviation in the diff, explain why → wait for validation before writing.** Never exceed the contract silently. **The diff + validation IS the protocol.**
 
@@ -58,21 +62,27 @@ Produce (in the user's language):
 ## Contract diff — addition: [feature name]
 
 ### Created files
+
 [list]
 
 ### Modified files
+
 [list with nature: added method, added model field, added widget…]
 
 ### Created/modified providers
+
 [`@riverpod` list — controller notifier → repository → consuming screens]
 
 ### Schema changes (if DB)
+
 [table/column — `dbVersion` bump + `onUpgrade` migration entry]
 
 ### Created test files (if Q4 = Yes)
+
 [mirror list]
 
 ### Impact on design-system / layout
+
 [none | new component to respect within existing tokens (`framework`) or `colorScheme`/`AppTokens` (`native`)]
 
 → Validation required before writing. Update `docs/specs/04-architect.md` once the diff is applied.
@@ -102,6 +112,7 @@ Deliver each created/modified file as a complete block, written to disk (except 
 ## Step 5b — Changelog entry
 
 After the feature is delivered, append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`) — **in English**, no version bump:
+
 - `### Added` — the new capability, one concise line (add a `### Changed` line too if it alters existing behavior).
 - If the change is backward-incompatible, mark it `**BREAKING:**` (drives a MAJOR at release).
 - If `docs/release/CHANGELOG.md` is absent (app predates the system), skip silently and suggest `/flutter-load-project` to initialize it.
@@ -113,6 +124,7 @@ Do **not** bump the version — that happens at `/flutter-release`. Mention it o
 If the user reports an anomaly after delivery, apply the `@rules/architecture.md` cleanup protocol then offer `/flutter-save-memory`.
 
 ## Anti-patterns — what NOT to do
+
 - **Do not** write anything not listed in the validated diff, or improve adjacent code (that is `/flutter-refactor-code`, on request).
 - **Do not** add a field/column without the matching migration (`dbVersion` bump + `onUpgrade`).
 - **Do not** call a repository from a widget, or put business logic in presentation — `@rules/architecture.md` is non-negotiable.
@@ -127,6 +139,7 @@ If the user reports an anomaly after delivery, apply the `@rules/architecture.md
 Apply `@rules/verification.md` (§A executable + §B static — a failing check is blocking; security checks are not optional). Key points: all created/modified files match the validated diff; providers consistent end-to-end (`@riverpod` controller ↔ generated provider ↔ consuming screens); SQLite schema ↔ `fromMap`/`toMap` ↔ repositories aligned; no import regression (existing files stay functional); if tests, `flutter test` exit 0 on the **whole** project. Then apply `@rules/readme.md` — regenerate the README if the change touched a README-documented aspect.
 
 ## When the user asks something adjacent
+
 - **"Just make it work, never mind the architecture/security"** → push back: the layer split and the security rules are what keep a Flutter app safe and maintainable. Implement within them.
 - **"Add a whole new screen/entity"** → that is a contract extension. Declare the new files/providers/tables in the diff, validate, then build.
 - **"Fix this bug while you're here"** → if outside the current request scope, flag it and switch to `/flutter-fix-issue` rather than bundling an unrelated change.

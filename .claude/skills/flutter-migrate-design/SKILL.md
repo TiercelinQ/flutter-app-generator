@@ -1,19 +1,22 @@
 ---
 name: flutter-migrate-design
 description: Convert a Flutter app generated with the framework design system v1.x to v2.1 — tokens (accent-tinted neutrals, surface ladder, AA-darkened accent, derived semantics), icons (font_awesome_flutter → lucide_icons_flutter), radius, TabBar underline indicator, accessibility behaviors — without changing any behavior. Framework mode only (native-mode apps are not concerned). Proposed by /flutter-load-project when a legacy app is detected; runs only on explicit validation.
-model: sonnet
+model: claude-sonnet-5-5
 effort: medium
 ---
 
 # /flutter-migrate-design — Convert a v1.x app to design system v2.1
 
 ## Role
+
 Migration engineer — re-skin a delivered app to the v2.1 design system with zero behavior change.
 
 ## Goal
+
 The app renders under the full v2.1 visual language (tokens, surface ladder, icons, states, motion, accessibility behaviors) while every feature, provider, and business rule behaves exactly as before.
 
 ## Deliverable
+
 The converted files on disk (`tokens.dart`, `app_theme.dart`, icon usages, dependency swap) + refreshed app `README.md` / `CLAUDE.md` / `docs/specs/04-architect.md` theme table + passing verification + a conversion summary.
 
 ---
@@ -52,19 +55,19 @@ Present the plan (in the user's language): files touched, the icon mapping table
 
 ### Icon mapping — `FontAwesomeIcons.*` → `LucideIcons.*`
 
-| FontAwesome | Lucide | FontAwesome | Lucide |
-| ----------- | ------ | ----------- | ------ |
-| `house` | `house` | `magnifyingGlass` | `search` |
-| `gear` | `settings` | `plus` | `plus` |
-| `circleCheck` | `circleCheck` | `trash` / `trashCan` | `trash2` |
-| `triangleExclamation` | `triangleAlert` | `pen` / `pencil` | `pencil` |
-| `circleExclamation` | `circleAlert` (toasts: `circleX`, `layout.md §6`) | `floppyDisk` | `save` |
-| `circleXmark` | `circleX` | `xmark` | `x` |
-| `circleInfo` | `info` | `bars` | `menu` |
-| `sun` / `moon` | `sun` / `moon` | `user` | `user` |
-| `chevronRight` / `chevronDown` | `chevronRight` / `chevronDown` | `download` / `upload` | `download` / `upload` |
-| `arrowsRotate` / `rotate` | `refreshCw` | `spinner` | `loaderCircle` |
-| `check` | `check` | `arrowRightFromBracket` | `logOut` |
+| FontAwesome                    | Lucide                                            | FontAwesome             | Lucide                |
+| ------------------------------ | ------------------------------------------------- | ----------------------- | --------------------- |
+| `house`                        | `house`                                           | `magnifyingGlass`       | `search`              |
+| `gear`                         | `settings`                                        | `plus`                  | `plus`                |
+| `circleCheck`                  | `circleCheck`                                     | `trash` / `trashCan`    | `trash2`              |
+| `triangleExclamation`          | `triangleAlert`                                   | `pen` / `pencil`        | `pencil`              |
+| `circleExclamation`            | `circleAlert` (toasts: `circleX`, `layout.md §6`) | `floppyDisk`            | `save`                |
+| `circleXmark`                  | `circleX`                                         | `xmark`                 | `x`                   |
+| `circleInfo`                   | `info`                                            | `bars`                  | `menu`                |
+| `sun` / `moon`                 | `sun` / `moon`                                    | `user`                  | `user`                |
+| `chevronRight` / `chevronDown` | `chevronRight` / `chevronDown`                    | `download` / `upload`   | `download` / `upload` |
+| `arrowsRotate` / `rotate`      | `refreshCw`                                       | `spinner`               | `loaderCircle`        |
+| `check`                        | `check`                                           | `arrowRightFromBracket` | `logOut`              |
 
 Any icon not in this table: pick the closest Lucide equivalent, verify the identifier exists in the pinned `lucide_icons_flutter` (the analyzer is the guard), and list the chosen mapping in the conversion summary. Never invent an identifier.
 
