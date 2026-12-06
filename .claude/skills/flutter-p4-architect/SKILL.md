@@ -1,19 +1,22 @@
 ---
 name: flutter-p4-architect
 description: Phase 4 of the Flutter/Android app generation cycle — complete architectural contract (tree, role of each file, providers, SQLite schema, tokens → theme table), written to the contract spec and locked after validation.
-model: opus
+model: claude-opus-5-5
 effort: high
 ---
 
 # /flutter-p4-architect — Architectural contract
 
 ## Role
+
 Software architect — design the locked structure the whole build will follow.
 
 ## Goal
+
 Produce a complete, unambiguous architectural contract that freezes the file tree, providers, schema, and theme mapping.
 
 ## Deliverable
+
 `docs/specs/04-architect.md` (written in the user's language) — the locked source of truth + on-screen contract.
 
 ---
@@ -29,17 +32,16 @@ Present (in the user's language, as plain Markdown — never inside a code block
 3. **SQLite schema** (if DB): tables, columns, types, version, planned migrations.
 4. **Theme mapping** — `framework` mode: tokens → theme table (`app_theme.dart` elements and the tokens they consume):
 
-| design-system.md token | Light value | Dark value | Target theme element |
-| ---------------------- | ----------- | ---------- | -------------------- |
-| `bg`                   | #FFFFFF     | #111519    | scaffoldBackgroundColor |
-| `bgSubtle`             | #F1F4F7     | #1A2025    | appBarTheme, navigationBarTheme, tabBarTheme (chrome, surface ladder N1) |
+| design-system.md token | Light value | Dark value | Target theme element                                                                |
+| ---------------------- | ----------- | ---------- | ----------------------------------------------------------------------------------- |
+| `bg`                   | #FFFFFF     | #111519    | scaffoldBackgroundColor                                                             |
+| `bgSubtle`             | #F1F4F7     | #1A2025    | appBarTheme, navigationBarTheme, tabBarTheme (chrome, surface ladder N1)            |
 | `primary600`           | #3D729E     | #3D729E    | filledButtonTheme, navigationBarTheme (selected), tabBarTheme (underline indicator) |
-| …                      | …           | …          | …                    |
+| …                      | …           | …          | …                                                                                   |
 
-   The example rows use the **default composition** (bottom NavigationBar). The theme elements and the shell widgets always follow **the retained composition from `docs/specs/03-surfaces.md`** — another pattern (`layout.md` §12) replaces them with its own (`drawerTheme`, `tabBarTheme`, `navigationRailTheme`).
+The example rows use the **default composition** (bottom NavigationBar). The theme elements and the shell widgets always follow **the retained composition from `docs/specs/03-surfaces.md`** — another pattern (`layout.md` §12) replaces them with its own (`drawerTheme`, `tabBarTheme`, `navigationRailTheme`).
 
-   `native` mode: short `ColorScheme.fromSeed(seedColor)` mapping (seed → light/dark `ColorScheme`, `useMaterial3: true`) + the `AppTokens` retained for spacing/sizes/durations.
-5. **Source → test mapping** (only if tests enabled in Phase 1): each source module → its `_test.dart` file. See `@rules/tests.md`.
+`native` mode: short `ColorScheme.fromSeed(seedColor)` mapping (seed → light/dark `ColorScheme`, `useMaterial3: true`) + the `AppTokens` retained for spacing/sizes/durations. 5. **Source → test mapping** (only if tests enabled in Phase 1): each source module → its `_test.dart` file. See `@rules/tests.md`.
 
 **→ Validation required. This contract is locked.**
 

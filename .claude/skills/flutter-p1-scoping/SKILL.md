@@ -1,19 +1,22 @@
 ---
 name: flutter-p1-scoping
 description: Phase 1 of the Flutter/Android app generation cycle — scoping in 9 grouped questions (incl. design system framework/native), color palette or seed choice, calibration announcement (number of batches), and writing of the scoping spec.
-model: opus
+model: claude-opus-5-5
 effort: high
 ---
 
 # /flutter-p1-scoping — Scoping
 
 ## Role
+
 Project scoper — turn a vague idea into a bounded, validated scope.
 
 ## Goal
+
 Lock the project parameters (stack options, DB, i18n, calibration, palette) before any analysis.
 
 ## Deliverable
+
 `docs/specs/01-scoping.md` (written in the user's language) + on-screen summary.
 
 ---
@@ -81,6 +84,7 @@ Any library outside the stack (charts fl_chart, flutter_secure_storage, logging,
 ## 5. Write the spec
 
 Write `docs/specs/01-scoping.md` (in the user's language) capturing: objective, **design system** (`designSystem: framework | native`), DB choice, rich editing, i18n, icon, orientation, tests (Q8), **install method** (Q9), validated libraries, and the provisional calibration (size + number of batches — confirmed in Phase 2). For the colors, branch on the design system:
+
 - `framework`: the **palette** (preset name or custom accent; any explicit overrides; the derived accent stops, tinted neutrals for both themes, onPrimary, and per-project semantic colors) and the contrast-check result.
 - `native`: the **seed color** (preset name or custom hex); note "Material 3 `ColorScheme.fromSeed`, Material Icons, native `SnackBar`/`MaterialBanner`/`AlertDialog`" — profile in `@rules/native-design.md`.
 
