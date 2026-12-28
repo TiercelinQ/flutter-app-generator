@@ -4,6 +4,16 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [2.0.1] - 2026-12-28
+### Changed
+- Delivered `.claude/settings.json` (`flutter-p5-development`): `Bash(flutter:*)`, `Bash(dart:*)` and `Bash(keytool:*)` are replaced by the verification chain: `flutter analyze`, `flutter test`, `flutter pub get`, `flutter build apk --debug`, `dart run build_runner build` and `dart run custom_lint`. In a delivered app, `flutter run`, `flutter install`, `flutter pub add`, the release builds, `keytool` and any other `dart` command now ask for confirmation.
+
+### Fixed
+- `rules/verification.md` §A, `flutter-run-tests`, `flutter-migrate-design` and `GUIDE.md`: the debug compile smoke is written `flutter build apk --debug`, as `run-verification.mjs` runs it. Without an option, the command builds a release APK.
+
+### Security
+- Delivered `.claude/settings.json`: reading and writing `key.properties` and `*.jks` is denied. `android/key.properties` holds the keystore passwords in clear text and no rule covered it.
+
 ## [2.0.0] - 2026-11-22
 ### Added
 - `.claude/scripts/` with three dependency-free Node scripts: `bump-release.mjs` (`+N` build number incremented), `run-verification.mjs` and `static-checks.mjs` (design system mode read from the specs). Tested on fixtures only, not on a generated project. The commands that could call them are unchanged.

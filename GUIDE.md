@@ -176,7 +176,7 @@ dart run build_runner build --delete-conflicting-outputs   # .g.dart
 flutter analyze              # 0 issue
 dart run custom_lint         # lints Riverpod
 flutter test                 # si tests existants uniquement
-flutter build apk            # smoke de compilation (debug) ; --release / appbundle seulement si APK release signé / AAB choisi (phase 1)
+flutter build apk --debug    # smoke de compilation (debug) ; --release / appbundle seulement si APK release signé / AAB choisi (phase 1)
 ```
 
 `/flutter-run-tests` exécute cette échelle ; `/flutter-fix-issue` y renvoie pour confirmer une correction.

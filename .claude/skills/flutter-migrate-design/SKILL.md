@@ -73,7 +73,7 @@ Any icon not in this table: pick the closest Lucide equivalent, verify the ident
 
 ## Step 5 — Verification and summary
 
-- Run `@rules/verification.md §A` in full (`flutter pub get` → `build_runner` → `flutter analyze` → `dart run custom_lint` → `flutter test` if tests exist → `flutter build apk`) — a failure is blocking.
+- Run `@rules/verification.md §A` in full (`flutter pub get` → `build_runner` → `flutter analyze` → `dart run custom_lint` → `flutter test` if tests exist → `flutter build apk --debug`) — a failure is blocking.
 - Residual grep: `font_awesome`, `FaIcon`, `FontAwesomeIcons` must return nothing in `lib/` and `pubspec.yaml`; the old v1.x hex must be gone from `tokens.dart` (neutrals `0xFF1C1C1C`, `0xFFF9FAFB`, `0xFFF3F4F6`, `0xFF9CA3AF`, `0xFFE5E7EB`, `0xFFD1D5DB`, `0xFF6B7280` and semantics `0xFF16A34A`, `0xFFD97706`, `0xFFDC2626`, `0xFF2563EB` — `0xFFFFFFFF` legitimately survives as `onPrimary`/`onDanger`).
 - Manual visual pass by the user: state that colors, radius, and the tab indicator are the only intended visible changes — every feature must behave identically. Report the conversion summary (files, icon mappings, AA results).
 - After an anomaly: cleanup protocol (`@rules/architecture.md`), then offer `/flutter-save-memory`.

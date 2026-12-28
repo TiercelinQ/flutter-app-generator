@@ -81,7 +81,7 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
 
   ## Origin
 
-  Framework: flutter v2.0.0
+  Framework: flutter v2.0.1
 
   ## Business context
 
@@ -99,7 +99,7 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
   - Publish a version: `/flutter-release` (turns the accumulated `[Unreleased]` changelog into a dated version and raises the version number)
   ```
 
-  `[nom-app]` = the app name (`appName`). The version here is the **framework** version declared at the top of the framework `CLAUDE.md` (currently 2.0.0) — not the app's own version (which starts at 1.0.0 in `pubspec.yaml` `version: 1.0.0+1` / `docs/release/CHANGELOG.md`). Replace the `Deviations` list with every deviation validated via the Phase 4/5 deviation protocol (`- [deviation] — reason: [justification]`); if none, keep `- None`.
+  `[nom-app]` = the app name (`appName`). The version here is the **framework** version declared at the top of the framework `CLAUDE.md` (currently 2.0.1) — not the app's own version (which starts at 1.0.0 in `pubspec.yaml` `version: 1.0.0+1` / `docs/release/CHANGELOG.md`). Replace the `Deviations` list with every deviation validated via the Phase 4/5 deviation protocol (`- [deviation] — reason: [justification]`); if none, keep `- None`.
 
 - **`.claude/settings.json`** written at the generated project root so the app stays self-enforced in later maintenance sessions:
 
@@ -107,9 +107,12 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
   {
     "permissions": {
       "allow": [
-        "Bash(flutter:*)",
-        "Bash(dart:*)",
-        "Bash(keytool:*)",
+        "Bash(flutter analyze:*)",
+        "Bash(flutter test:*)",
+        "Bash(flutter pub get:*)",
+        "Bash(flutter build apk --debug)",
+        "Bash(dart run build_runner build:*)",
+        "Bash(dart run custom_lint:*)",
         "Read",
         "Write",
         "Edit"
@@ -126,7 +129,13 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
         "Edit(**/secrets/**)",
         "Write(**/*.g.dart)",
         "Write(**/.dart_tool/**)",
-        "Write(**/build/**)"
+        "Write(**/build/**)",
+        "Read(**/key.properties)",
+        "Read(**/*.jks)",
+        "Write(**/key.properties)",
+        "Write(**/*.jks)",
+        "Edit(**/key.properties)",
+        "Edit(**/*.jks)"
       ]
     },
     "hooks": {
@@ -136,6 +145,8 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
     }
   }
   ```
+
+  The allow list holds the verification chain only (`@rules/verification.md §A`): running or installing the app, adding a package, a release build and `keytool` ask for confirmation, keep it so. The signing files are denied because `android/key.properties` holds the keystore passwords in clear text: when a signed method is selected, write them **before** this file.
 
   The `Stop` hook runs the analyzer at the end of each turn. Note in the README that the user can tune or remove it. **`flutter analyze` is slower, so to skip it on doc-only turns** (make it conditional), ship a tiny guard as `tool/stop_analyze.dart` and point the hook at `dart run tool/stop_analyze.dart` (a bare inline shell guard is not portable across cmd/PowerShell/bash — use the script). The guard: `git status --porcelain`, run `flutter analyze` **only** when a `.dart` path is present, and **degrade to always-analyze** if git is unavailable:
 
