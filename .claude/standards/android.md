@@ -80,6 +80,7 @@ Preferences, internal files and databases are backed up to the user's Google Dri
 
 - Source: https://developer.android.com/identity/data/autobackup#Files
 - [vérif 2027-01-02]
+- Rule: `@references/rules/security.md` § 5. Data storage
 
 ### AND-11 - Exclude files from the backup
 

@@ -81,7 +81,7 @@ Once the executor reports the last task `done`:
 
   ```
   flutter pub get
-  dart run build_runner build --delete-conflicting-outputs   # .g.dart files, not in Git: run it after each clone
+  dart run build_runner build   # .g.dart files, not in Git: run it after each clone
   dart analyze --fatal-infos             # Riverpod lints
   dart run flutter_launcher_icons        # if icon provided
   ```
@@ -144,7 +144,7 @@ Once the plan is `done` and the delivery files are written, close Phase 5 with a
 
   ```
   flutter pub get
-  dart run build_runner build --delete-conflicting-outputs
+  dart run build_runner build
   ```
 
   then the install method chosen in Phase 1 (USB direct by default: `flutter run` or `flutter install`). Other methods: `@references/rules/config.md §Installation methods`. (+ `dart run tool/seed.dart` if a DB was selected; `flutter test` if tests enabled.)

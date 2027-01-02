@@ -1,6 +1,6 @@
 // Role: run the executable verification ladder (verification.md section A) and summarize the result.
 // Inputs: <root> [--release | --appbundle]
-//   Commands: flutter pub get, dart run build_runner build --delete-conflicting-outputs, flutter analyze,
+//   Commands: flutter pub get, dart run build_runner build, flutter analyze,
 //   dart analyze --fatal-infos (Riverpod lints, stopped after 5 minutes), flutter test (only if test/ contains *_test.dart files), then flutter build apk --debug
 //   (or --release with --release, flutter build appbundle with --appbundle).
 //   Stops at the first failing command.
@@ -32,7 +32,7 @@ function hasTests(dir) {
 
 const steps = [
   { label: "flutter pub get", cmd: "flutter", argv: ["pub", "get"] },
-  { label: "build_runner build", cmd: "dart", argv: ["run", "build_runner", "build", "--delete-conflicting-outputs"] },
+  { label: "build_runner build", cmd: "dart", argv: ["run", "build_runner", "build"] },
   { label: "flutter analyze", cmd: "flutter", argv: ["analyze"] },
   // Without an end, the riverpod_lint version does not match the Flutter SDK (config.md, analysis_options.yaml).
   { label: "dart analyze", cmd: "dart", argv: ["analyze", "--fatal-infos"], minutes: 5 },

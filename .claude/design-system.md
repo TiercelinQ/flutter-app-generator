@@ -1019,6 +1019,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   runApp(ProviderScope(
+    retry: noRetry, // core/utils/helpers.dart
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
     child: const App(),
   ));

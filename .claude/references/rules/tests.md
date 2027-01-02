@@ -17,7 +17,7 @@ If disabled:
 
 - `flutter_test` (SDK) — unit + widget tests.
 - `mocktail` — mocking (no codegen, unlike mockito).
-- `ProviderContainer` + provider overrides (Riverpod) for controller/state tests.
+- `ProviderContainer` + provider overrides (Riverpod) for controller/state tests. A test of an error state passes `retry: noRetry` to the `ProviderContainer` or the `ProviderScope`, as `main.dart` does: without it the provider stays in the loading state and its `.future` does not complete for more than 30 seconds.
 - `integration_test` (SDK) — optional, only if explicitly requested.
 
 `flutter test` runs the suite.

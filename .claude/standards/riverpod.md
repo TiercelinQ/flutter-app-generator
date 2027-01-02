@@ -90,6 +90,7 @@ Since 3.0, a provider that throws while it computes is retried up to 10 times, f
 
 - Source: https://riverpod.dev/docs/concepts2/retry#about-the-default-retry-logic
 - [vérif 2027-01-02]
+- Rule: `@references/rules/architecture.md` § Riverpod
 
 ### RVP-13 - `select` only when it pays
 

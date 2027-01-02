@@ -180,7 +180,7 @@ Claude lit `docs/specs/04-architect.md` (priorité), sinon le README, sinon le c
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # .g.dart
+dart run build_runner build   # .g.dart
 flutter analyze              # 0 issue
 dart analyze --fatal-infos   # lints Riverpod (flutter analyze peut en manquer)
 flutter test                 # si tests existants uniquement

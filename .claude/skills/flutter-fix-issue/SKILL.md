@@ -34,7 +34,7 @@ Read the actual error before touching code. Classify, then act in this order:
 
 ### 2. Compilation error (build fails before running)
 
-- Often a missing `.g.dart` → run `dart run build_runner build --delete-conflicting-outputs` first; the generated file may simply be stale.
+- Often a missing `.g.dart` → run `dart run build_runner build` first; the generated file may simply be stale.
 - Otherwise: signature mismatch, missing provider, broken import path. Trace to the declaration.
 
 ### 3. Runtime exception (app runs, then throws)

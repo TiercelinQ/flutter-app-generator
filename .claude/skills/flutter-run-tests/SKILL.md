@@ -29,7 +29,7 @@ A short report in the user's language stating what passed, with command output a
 
    ```
    flutter pub get
-   dart run build_runner build --delete-conflicting-outputs
+   dart run build_runner build
    flutter analyze              # expect "No issues found"
    dart analyze --fatal-infos   # Riverpod lints
    flutter test                 # ONLY if test/ already has tests
