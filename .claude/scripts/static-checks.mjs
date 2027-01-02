@@ -99,7 +99,7 @@ const gi = join(root, ".gitignore");
 if (!existsSync(gi)) add("16", ".gitignore", 0, "file is missing");
 else {
   const set = new Set(readFileSync(gi, "utf8").split(/\r?\n/).map((l) => l.trim()));
-  for (const need of ["*.jks", "key.properties", "*.db", "tasks/", ".claude/settings.local.json", ".claude/agent-memory/"])
+  for (const need of ["*.jks", "key.properties", "*.db", "*.g.dart", "tasks/", ".claude/settings.local.json", ".claude/agent-memory/"])
     if (!set.has(need)) add("16", ".gitignore", 0, `missing entry: ${need}`);
   for (const bad of ["test/", "tool/", ".claude/settings.json", "docs/release/CHANGELOG.md", "CLAUDE.md"])
     if (set.has(bad)) add("16", ".gitignore", 0, `must not ignore: ${bad}`);
