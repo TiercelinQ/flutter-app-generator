@@ -103,7 +103,7 @@ Write `docs/specs/05-solution-design.md` (in the user's language) right after th
    - Components end to end: model, repository, controller, generated provider, screen, widgets, navigation entry, string keys - each a path or name of the contract.
    - Data lists (only if a screen of the feature shows one, `DataTable` included): each displayed field with its sort type (`text`, `number`, `date`) and the value it sorts on, the order on first display, whether the rows are sorted in memory or by the repository (list loaded by pages), and the actions named as not sortable (`@references/rules/architecture.md` § Sorting a data list). Add `lib/core/utils/sort.dart` and `lib/presentation/widgets/sort_control.dart` to the contract tree for the first such feature.
    - Public signatures: Dart signatures of the model constructor, `fromMap` / `toMap`, the repository methods, the controller `build` and methods, and the widget constructors, each passing the `Signature check` of `@references/rules/plan.md` § 4.
-   - Inputs and validation: each field and the checks the controller applies (type, required, bounds, format).
+   - Inputs and validation: each field and the checks the repository applies (type, required, bounds, format), with the exception each one raises (`@references/rules/security.md` § 1).
    - Error cases: each case, the exception raised, the feedback shown (type + string key).
    - Data flow: the numbered steps of the main scenario.
    - Acceptance criteria: copied from `02-featuring.md`, made checkable.

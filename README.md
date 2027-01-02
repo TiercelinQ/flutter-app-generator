@@ -13,12 +13,12 @@ Unified edition: the full generation pipeline **plus** post-delivery maintenance
 A structured prompt system that generates complete, production-ready Flutter/Android applications through a 5-phase cycle, then maintains them:
 
 1. **Scoping** - 9 questions (objective, DB, rich text, i18n, orientation, **design system**, icon, tests, installation method) + colors: framework mode → color palette (named or custom; accent + optional overrides, neutrals and semantics derived, WCAG AA check); native mode → a single seed color (`ColorScheme.fromSeed`)
-2. **Featuring** - structured feature sheet, explicit out-of-scope, locked sizing
+2. **Featuring** - structured feature sheet, explicit out-of-scope
 3. **Surfaces** - NavigationBar destinations, secondary panel, list actions, pull-to-refresh
-4. **Architect** - full file tree, providers table, SQLite schema, tokens→theme table - locked before any code is written
-5. **Development** - auto-chained batch delivery, seed script if a DB is used
+4. **Architect** - full file tree, providers table, SQLite schema, tokens→theme table, solution design (app-wide + one entry per feature) - locked before any code is written - then the creation plan, validated
+5. **Development** - the plan executed task by task, to the letter, by the `flutter-executor` agent (Sonnet), seed script if a DB is used
 
-Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `04-architect`); the contract is the source of truth.
+Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `05-solution-design`); the contract and the solution design are the source of truth. Every plan (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` (`.claude/references/rules/plan.md`).
 
 **Maintenance commands**: `/flutter-add-feature` (add a feature, contract-compliant — explicit contract-diff validation before writing), `/flutter-trace-feature` (trace behavior), `/flutter-fix-issue` (root-cause debugging with a decision tree), `/flutter-refactor-code` (validated, behavior-preserving), `/flutter-migrate-design` (convert a v1.x framework-mode app to design system v2.1), `/flutter-release` (cut a SemVer release from the accumulated changelog), `/flutter-run-tests` (executable verification). Plus `/flutter-load-project` and `/flutter-generate-readme` to load/document existing apps.
 
@@ -53,6 +53,7 @@ Every generated app enforces a strict layered architecture, non-negotiable secur
 ```bash
 claude --version     # Claude Code CLI - installed and authenticated
 flutter --version    # Flutter stable · Dart 3
+node --version       # Node.js, optional: runs the generator's scripts (manual fallback without it)
 ```
 
 ---
@@ -79,10 +80,10 @@ Then in Claude Code:
 | ----------------------- | -------------------------------------------------- |
 | `/flutter-app`          | Start menu (4 entry points incl. maintenance)      |
 | `/flutter-p1-scoping`       | Scoping - 9 questions (incl. design system) + palette/seed |
-| `/flutter-p2-featuring`       | Featuring - requirements sheet + locked sizing     |
+| `/flutter-p2-featuring`       | Featuring - requirements sheet                     |
 | `/flutter-p3-surfaces`        | Surfaces - layout proposal + customization        |
-| `/flutter-p4-architect`       | Architect - locked contract (providers, SQLite)    |
-| `/flutter-p5-development` | Auto-chained batch delivery                        |
+| `/flutter-p4-architect`       | Architect - locked contract + solution design, plan |
+| `/flutter-p5-development` | Plan execution (executor agent) + delivery         |
 | `/flutter-add-feature`            | Add a feature to a shipped app (contract diff first) |
 | `/flutter-trace-feature`              | Trace a feature across the layers                  |
 | `/flutter-fix-issue`                  | Fix a bug - decision tree, root cause              |
@@ -107,9 +108,10 @@ my_app/
 ├── README.md
 ├── CLAUDE.md                      # Project identity (origin, business context, deviations)
 ├── .claude/settings.json          # Guardrails + verification hook (self-enforced app)
-├── docs/specs/                    # Generation specs (user's language): 01-scoping … 04-architect
+├── docs/specs/                    # Generation specs (user's language): 01-scoping … 05-solution-design
+├── docs/plans/                    # Creation and maintenance plans: NNN-<type>-<slug>.md
 ├── docs/release/CHANGELOG.md      # SemVer changelog (Keep a Changelog, English)
-├── docs/sessions/SESSION_<App>_S0.md  # Delivery baseline session (auto, end of Phase 5)
+├── docs/sessions/SESSION_<App>_S0.md  # Phase 5 session (auto: living during Phase 5, frozen at delivery)
 ├── android/                       # minSdk 24, release signing
 └── lib/
     ├── main.dart                  # ProviderScope, MaterialApp, themeMode, root ToastOverlay
@@ -155,7 +157,7 @@ Chosen in Phase 1. Two modes; both keep the same structural layout (AppShell, Ap
 
 ## Architecture
 
-`.claude/references/rules/architecture.md` enforces strict unidirectional imports: `presentation` (`ref.watch`/`ref.read`) → `application` (Riverpod notifiers) → `data` (repositories → SQLite). `data` never imports Flutter UI or Riverpod; `presentation` never touches repositories directly. Riverpod 3 with code generation (`@riverpod` + build_runner; `.g.dart` files are user-generated, never delivered).
+`.claude/references/rules/architecture.md` enforces strict unidirectional imports: `presentation` (`ref.watch`/`ref.read`) → `application` (Riverpod notifiers) → `data` (repositories → SQLite). `data` never imports Flutter UI or Riverpod; `presentation` never touches repositories directly (from `data/`, it imports the models only). Riverpod 3 with code generation (`@riverpod` + build_runner; `.g.dart` files are user-generated, never delivered).
 
 ---
 
@@ -173,7 +175,17 @@ Chosen in Phase 1. Two modes; both keep the same structural layout (AppShell, Ap
 - `.claude/references/rules/` - domain rules:
   - `architecture.md` · `theme.md` · `errors.md` · `config.md` · `security.md` · `tests.md` · `readme.md` · `versioning.md`
   - `native-design.md` - native Material 3 profile (when native mode is chosen)
+  - `plan.md` - plans in `docs/plans/`: naming, work-order format, ticking, stop conditions, resume
   - `verification.md` - single source of truth for executable + static checks
+- `.claude/agents/` - Sonnet sub-agents:
+  - `flutter-executor.md` - executes one plan task to the letter
+  - `flutter-design-reviewer.md` - read-only review of a draft plan and its design before validation (Phase 4 and maintenance)
+- `.claude/scripts/` - Node scripts the skills and agents call, with a manual fallback when they cannot run:
+  - `read-section.mjs` · `outline.mjs` - targeted reads of plans, specs, rules and existing Dart code (executor, reviewer)
+  - `check-contract.mjs` · `static-checks.mjs` · `run-verification.mjs` - contract, static and executable checks
+  - `write-delivery-files.mjs` - delivered `.claude/settings.json` (Phase 5)
+  - `bump-release.mjs` - version bump (release)
+- `.claude/templates/delivery/` - templates of the delivered `.claude/settings.json` and of its optional `Stop` hook script
 
 ---
 
