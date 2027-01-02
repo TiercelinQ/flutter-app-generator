@@ -3,6 +3,7 @@ name: flutter-executor
 description: Executes one parent task of a validated plan of a generated Flutter app (docs/plans/NNN-<type>-<slug>.md) to the letter - writes the code of each sub-task, ticks it, runs the quick verification, reports. Called by /flutter-p5-development and by /flutter-add-feature, /flutter-fix-issue, /flutter-refactor-code, never directly by the user.
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
 model: claude-sonnet-5-6
+effort: high
 ---
 
 # flutter-executor - plan executor

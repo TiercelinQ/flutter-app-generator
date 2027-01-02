@@ -16,6 +16,7 @@
 - `database/app_database.dart`: opening, `onCreate`/`onUpgrade` (versioned migrations), SQL schema.
 - **Forbidden**: importing `flutter/material.dart`, Riverpod, or `presentation/`/`application/`.
 - **Every SQL query is parameterized** (`?` + `whereArgs`) — zero value interpolation.
+- **Concrete classes, on purpose**: the Flutter guide recommends abstract repository classes. Here each repository has one implementation, and the tests replace it with a `mocktail` mock and a provider override (`@references/rules/tests.md`), so an interface would have no second use.
 
 ### Application — `lib/application/`
 - One file per entity: `[entity]_controller.dart` — `@riverpod` Notifier/AsyncNotifier (codegen).
@@ -27,6 +28,7 @@
 - `widgets/`: reusable components (AppButton, AppDialog, ToastOverlay, list items…).
 - `theme/`: `tokens.dart` + `app_theme.dart` — see `@references/rules/theme.md`.
 - Consume only providers (`ref.watch`/`ref.read`) — **never the repositories directly**. The only import from `data/` is `data/models/`, for the types a widget displays.
+- **Navigation by index, on purpose**: `ActiveDestination` selects the destination. The Flutter guide recommends `go_router`; the generated apps have no deep link and no web address to serve. An app that needs deep links is a deviation to validate in Phase 4.
 - No business logic. No business error handling (toasts driven by `application`).
 
 ## Unidirectional imports
@@ -180,11 +182,18 @@ List<T> sortRows<T>(
 
 1. `WidgetsFlutterBinding.ensureInitialized()`.
 2. The two global error handlers, `FlutterError.onError` and `PlatformDispatcher.instance.onError` (`@references/rules/errors.md` § Rules).
-3. `SystemChrome.setPreferredOrientations` if Phase 1 retained portrait only.
+3. `SystemChrome.setPreferredOrientations` if Phase 1 retained portrait only (limit on large screens: § Portrait only).
 4. `SharedPreferences.getInstance()`, awaited before the first frame (persisted theme, language and destination).
 5. `runApp` with a `ProviderScope` that injects the instance: `sharedPreferencesProvider.overrideWithValue(prefs)`, and turns off the automatic retry: `retry: noRetry`.
 
 `MaterialApp` then carries: `theme` and `darkTheme`, `themeMode` read from `themeModeControllerProvider`, `themeAnimationDuration: Duration.zero`, the localization delegates if i18n, and the feedback host of the mode. `framework`: `ToastHost` mounted in `builder` (`design-system.md` § 11 and § 13). `native`: `scaffoldMessengerKey` of `presentation/messenger.dart` (`@references/rules/native-design.md` § 6).
+
+### Portrait only
+
+Portrait only is the recommended Phase 1 choice, for an app used on a phone. The lock has a limit: Android 16 and later ignore it on a display at least 600 dp wide (tablet, unfolded foldable) when the app targets API 36 or higher, and the opt-out disappears with API 37. The generator uses the latest stable `targetSdk`, so a portrait-only app can still be shown in landscape there.
+
+- Every screen stays usable in landscape: its content scrolls, no height is assumed, no action is out of reach. The lock is a preference, never a condition for the layout to work.
+- Sources: https://developer.android.com/about/versions/16/behavior-changes-16 and https://api.flutter.dev/flutter/services/SystemChrome/setPreferredOrientations.html [vérif 2027-01-02]
 
 ## Delivery order
 

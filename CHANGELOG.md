@@ -4,6 +4,12 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.0.1] - 2027-01-02
+### Changed
+- `references/rules/architecture.md` states the limit of portrait only: Android 16 and later ignore the lock on a display at least 600 dp wide, so every screen stays usable in landscape. `flutter-p1-scoping` says it in the option.
+- `references/rules/architecture.md` states why repositories are concrete classes and navigation goes by index, against the Flutter guide.
+- The two agents carry `effort: high`, like `flutter-p5-development`; until now they followed the setting of the session.
+
 ## [3.0.0] - 2027-01-02
 ### Added
 - `.claude/references/rules/plan.md`: single source of every plan of a generated app. Plans live in `docs/plans/` as `NNN-<type>-<slug>.md` (`create`, `feature`, `fix`, `refactor`; `000` reserved for the creation plan), each sub-task a self-sufficient work order, with ticking, stop conditions and resume. Its "Signature check" lists the signatures the tooling would refuse.
