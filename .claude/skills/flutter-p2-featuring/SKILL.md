@@ -1,8 +1,8 @@
 ---
 name: flutter-p2-featuring
-description: Phase 2 of the Flutter/Android app generation cycle — feature elicitation, MoSCoW prioritization, v1.0 scope, calibration confirmed here, blocking validation before Phase 3, written to the analysis spec.
+description: Phase 2 of the Flutter/Android app generation cycle - application name, feature elicitation, MoSCoW prioritization, v1.0 scope, blocking validation before Phase 3, written to the analysis spec.
 model: claude-opus-5-5
-effort: medium
+effort: high
 ---
 
 # /flutter-p2-featuring — Requirements analysis
@@ -13,7 +13,7 @@ Requirements analyst — elicit features, prioritize them (MoSCoW), and bound th
 
 ## Goal
 
-Produce a prioritized feature list, set the v1.0 perimeter, confirm the calibration, and get explicit sign-off before any layout work.
+Produce a prioritized feature list, set the v1.0 perimeter, and get explicit sign-off before any layout work.
 
 ## Deliverable
 
@@ -25,34 +25,44 @@ Produce a prioritized feature list, set the v1.0 perimeter, confirm the calibrat
 
 **Phase banner (show first)** — before anything else, output the phase banner as plain Markdown in the user's language, **never inside a code block or fenced block**. Three blocks, each on its own line: (1) H2 heading: Phase 2/5 — Features; (2) progress line: Scoping ✓ · ▶ Features · Surfaces · Architecture · Development; (3) intent in italics: Elicit, prioritize (MoSCoW), and bound the v1.0 scope. See `## PIPELINE` in `CLAUDE.md`.
 
-Read `docs/specs/01-scoping.md` first (objective + locked parameters). Work in the user's language. Each closed/enumerable choice uses `AskUserQuestion`; open input (feature ideas, custom name) stays free-form text.
+Read `docs/specs/01-scoping.md` first (objective + locked parameters). If it is not found, ask for the project folder path as free-form text; if there is still no spec, say so and chain to `/flutter-p1-scoping`. Never assume the Phase 1 parameters. Work in the user's language. Each closed/enumerable choice uses `AskUserQuestion`; open input (feature ideas, custom name) stays free-form text.
 
 ### Step 1 — Application name
 
 Claude **proposes** 2-4 candidate names derived from the objective, then lets the user decide. **Do not mark a recommended option and do not auto-select** — the name is the user's call (a deliberate local exception to the "always recommend" rule in `CLAUDE.md`, limited to this step). Offer the candidates with `AskUserQuestion`; the built-in **Other** option carries a custom name as free-form text. Block until the user picks a candidate or provides their own name — never settle the name alone. The resolved name feeds the sheet, the spec, and `[APP_NAME]` downstream (`core/config.dart`, DB filename, etc.).
 
-**Identifier vs display name — no spaces in the identifier.** Propose the candidates **space-free** (PascalCase or kebab-case). A free-typed name with spaces is kept as the **display name** (launcher label, README title) and **normalized** into the space-free technical identifier (spaces removed or replaced with a hyphen) before it feeds `appName` downstream — the `SESSION_[app_name]_S[N].md` filename and DB/file names all assume it. When display name and identifier differ, record both in the sheet and the spec.
+**Identifier vs display name.** Propose the candidates **space-free** (PascalCase or kebab-case). The technical identifier keeps only `A-Z`, `a-z`, `0-9` and `-`. A free-typed name that holds anything else (spaces, accents, punctuation) is kept as the **display name** (launcher label, README title) and **normalized** into the identifier before it feeds `[APP_NAME]` downstream: strip the accents, remove every other character or replace it with a hyphen, collapse repeated hyphens and trim them at both ends. The `SESSION_[app_name]_S[N].md` filename and the DB filename assume it. The **Dart package name** is the identifier in snake_case (`MdReader` gives `md_reader`): only `a-z`, `0-9` and `_`, starting with a letter, not a Dart reserved word; `flutter create` refuses anything else. Announce both; if nothing is left of the identifier, or if the package name is not valid, ask for another name. When display name and identifier differ, record both in the sheet and the spec.
 
 ### Step 2 — Feature elicitation (iterative)
 
 From the objective, propose a base set of candidate features. Then loop, asking as free-form text: "Other features to add? (free description, or 'done')". Maintain the running candidate list; stop when the user signals no more ideas.
 
-### Step 3 — MoSCoW prioritization
+### Step 3 - MoSCoW prioritization and v1.0 perimeter
 
-Propose a reasoned classification of every candidate into **Must / Should / Could / Won't**, shown as a table. Then: "Confirm or list the adjustments." Apply the user's moves.
+Propose a reasoned classification of every candidate into **Must / Should / Could / Won't**, shown as one table with the columns Priority, Feature, v1.0. Default derivation: **Must + Should = included in v1.0**; **Could + Won't = excluded**. Then ask with `AskUserQuestion`: `Confirm` (recommended) · `Adjust`. On `Adjust`, collect the moves as free text (a priority, or in/out of v1.0), apply them, show the table again and ask again. If no feature is included in v1.0, say so and ask the user to promote at least one.
 
-### Step 4 — v1.0 perimeter
+### Step 4 - Check against the Phase 1 choices
 
-Default derivation: **Must + Should = included in v1.0**; **Could + Won't = excluded**. Present the included/excluded split and ask the user to confirm or move individual features either way.
+Run on the features included in v1.0, before the sheet:
 
-### Step 5 — Synthesis sheet
+- **Library outside the stack**: a feature needs one that `01-scoping.md` does not list → propose it with `AskUserQuestion`.
+- **Rich text editing**: a feature needs formatted text while the option is off → ask with `AskUserQuestion` whether to turn it on (`layout.md` § Rich editor).
+- **Database**: a feature needs stored records while the database is `none` → ask with `AskUserQuestion` whether to turn it on (`SQLite` recommended).
 
-Produce the sheet (in the user's language):
+On acceptance, update that entry in `docs/specs/01-scoping.md`, which stays the record of the Phase 1 choices. On refusal, rework the feature with the user or move it out of v1.0. Nothing to ask when no feature needs one of them.
+
+### Step 5 - Synthesis sheet
+
+Produce the sheet (in the user's language) from the template between the two markers; do not output the markers.
+
+<!-- sheet start -->
 
 ## Requirements — [APP_NAME]
 
 **Application name**
-[APP_NAME] (chosen by the user; candidates proposed: [c1], [c2], [c3])
+[Name] (chosen by the user; candidates proposed: [c1], [c2], [c3])
+
+Identifier: [APP_NAME] · Dart package: [package_name]
 
 **Objective**
 [Concise description, from Phase 1]
@@ -73,7 +83,7 @@ Produce the sheet (in the user's language):
 
 **Technical constraints**
 
-- Runtime: Flutter stable · Dart 3 · Riverpod 3 (minSdk 24)
+- Runtime: [the Target OS, Framework and State rows of `## STACK` in `CLAUDE.md`]
 - DB: [value chosen in Phase 1]
 - Rich editing (flutter_quill): [Yes/No]
 - Preferences: always on (shared_preferences)
@@ -83,27 +93,18 @@ Produce the sheet (in the user's language):
 - Orientation: [portrait only | portrait + landscape]
 - Design system: [framework | native]
 - Installation method: [USB direct | Debug APK file | Signed release APK | Play Store AAB]
-- Validated libraries: [Phase 1 list]
-- Palette or seed: [framework: preset name or custom accent + optional overrides | native: seed preset or hex]
+- Validated libraries: [list from `01-scoping.md`]
+- Palette or seed: [Phase 1 choice: framework = preset name or custom accent + optional overrides; native = seed preset or hex]
 
-**Calibration (confirmed here, from the v1.0 feature count)**
+<!-- sheet end -->
 
-- Counted v1.0 features: [N]
-- Estimated files: [N]
-- Chosen size: [Small | Medium / Large]
-- Batches: [N] (incl. 1 test batch if enabled)
-
-Apply the CALIBRATION table in `CLAUDE.md` (canonical source). **The calibration is confirmed here, from the v1.0 feature count, and locked upon validation.** Only the included (v1.0) features are counted — deferred/dropped ones do not enter the count.
-
-End with:
-
-→ Validation required before Phase 3.
-The calibration is locked upon validation.
-Confirm or list the adjustments.
+Then ask with `AskUserQuestion`: `Validate` (recommended) · `Adjust`, stating that the v1.0 scope is locked upon validation. On `Adjust`, collect the change as free text, update the sheet (a feature change goes through Step 4 again), and ask again.
 
 **Blocking rule**: do not move to Phase 3 until validation is explicit. If partial validation: list the open points, block until full resolution.
 
 ## Write the spec
+
+If `docs/specs/02-featuring.md` already exists, ask before overwriting it.
 
 Once validated, write the sheet to `docs/specs/02-featuring.md` (in the user's language), including the application name, the MoSCoW table with the v1.0 column, and the **two distinct exclusion sections (Deferred — Could / Dropped — Won't)**.
 
