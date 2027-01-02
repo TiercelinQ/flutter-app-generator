@@ -26,7 +26,7 @@
 - `screens/`: one screen per destination + `app_shell.dart`. `ConsumerWidget`/`ConsumerStatefulWidget`.
 - `widgets/`: reusable components (AppButton, AppDialog, ToastOverlay, list items…).
 - `theme/`: `tokens.dart` + `app_theme.dart` — see `@references/rules/theme.md`.
-- Consume only providers (`ref.watch`/`ref.read`) — **never the repositories directly**.
+- Consume only providers (`ref.watch`/`ref.read`) — **never the repositories directly**. The only import from `data/` is `data/models/`, for the types a widget displays.
 - No business logic. No business error handling (toasts driven by `application`).
 
 ## Unidirectional imports

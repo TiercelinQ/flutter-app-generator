@@ -3,7 +3,7 @@ import 'dart:io';
 void main() {
   var changed = true;
   try {
-    final s = Process.runSync('git', ['status', '--porcelain']);
+    final s = Process.runSync('git', ['status', '--porcelain', '--untracked-files=all']);
     if (s.exitCode == 0) changed = RegExp(r'\.dart(\s|$)', multiLine: true).hasMatch(s.stdout as String);
   } catch (_) { /* no git -> analyze */ }
   if (!changed) return;

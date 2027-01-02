@@ -4,7 +4,8 @@
 //   Points: 2 layer imports · 4 TODO · 6/8 framework-mode only: SnackBar/AlertDialog, literal colors outside
 //   tokens.dart, BoxShadow, withOpacity, MaterialStateProperty · 7 interpolated SQL · committed .g.dart ·
 //   15 versions (pubspec x.y.z, config.dart, changelog) · 16 .gitignore.
-//   The design system mode is read from docs/specs/04-architect.md or 01-scoping.md ("designSystem: native|framework").
+//   The design system mode is read from docs/specs/04-architect.md or 01-scoping.md ("designSystem: native|framework",
+//   or an older wording such as "Design system | `native`").
 // Exit codes: 0 no finding, 1 at least one finding, 4 invalid argument.
 // Documented exceptions (Colors.transparent, commented ignores) stay to be judged by the model.
 // Command replaced: /flutter-p5-development, /flutter-add-feature, /flutter-fix-issue, section B.
@@ -37,9 +38,9 @@ function walk(dir, out = []) {
 let mode = "framework";
 for (const spec of ["04-architect.md", "01-scoping.md"]) {
   const p = join(root, "docs", "specs", spec);
-  const m = existsSync(p) ? readFileSync(p, "utf8").match(/designSystem:\s*`?(framework|native)/) : null;
+  const m = existsSync(p) ? readFileSync(p, "utf8").match(/design\s?system\W*(framework|native)/i) : null;
   if (m) {
-    mode = m[1];
+    mode = m[1].toLowerCase();
     break;
   }
 }
@@ -48,9 +49,12 @@ const dart = walk(join(root, "lib")).concat(walk(join(root, "test"))).filter((f)
 const inLayer = (f, layer) => rel(f).startsWith(`lib/${layer}/`);
 const rules = [
   { point: "4", re: /\/\/\s*TODO/, msg: "// TODO is forbidden" },
-  { point: "2", re: /import\s+['"][^'"]*\bdata\//, msg: "presentation must not import data", only: (f) => inLayer(f, "presentation") },
-  { point: "2", re: /import\s+['"][^'"]*\bpresentation\//, msg: "data/application must not import presentation", only: (f) => inLayer(f, "data") || inLayer(f, "application") },
-  { point: "3", re: /import\s+['"]package:flutter\/(material|widgets|cupertino)\.dart/, msg: "UI import in data/application", only: (f) => inLayer(f, "data") || inLayer(f, "application") },
+  // Allowed by architecture.md and native-design.md section 6: models read by a screen, messenger.dart called by a native-mode
+  // controller, ThemeMode in theme_controller.dart.
+  { point: "2", re: /import\s+['"][^'"]*\bdata\/(?!models\/)/, msg: "presentation must not import data (models excepted)", only: (f) => inLayer(f, "presentation") },
+  { point: "2", re: /import\s+['"][^'"]*\bpresentation\//, msg: "data must not import presentation", only: (f) => inLayer(f, "data") },
+  { point: "2", re: mode === "native" ? /import\s+['"][^'"]*\bpresentation\/(?!messenger\.dart)/ : /import\s+['"][^'"]*\bpresentation\//, msg: "application must not import presentation", only: (f) => inLayer(f, "application") },
+  { point: "3", re: /import\s+['"]package:flutter\/(material|widgets|cupertino)\.dart/, msg: "UI import in data/application", only: (f) => inLayer(f, "data") || (inLayer(f, "application") && !f.endsWith("theme_controller.dart")) },
   { point: "7", re: /\b(rawQuery|rawInsert|rawUpdate|rawDelete|execute)\(\s*['"][^'"]*\$/, msg: "interpolated SQL, use ? and whereArgs" },
   { point: "7", re: /\b(where|having):\s*['"][^'"]*\$/, msg: "interpolated SQL in where, use ? and whereArgs" },
 ];
