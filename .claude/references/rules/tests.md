@@ -6,11 +6,10 @@ Conditional — enabled if Phase 1 tests = `Yes`.
 
 If enabled:
 - `test/` folder mandatory in the architectural contract (Phase 4).
-- Dedicated extra batch in Phase 5 (Small: 4 batches · Medium/Large: 5 batches).
-- Dev dependencies added (`mocktail`; `flutter_test` and `integration_test` ship with the SDK).
+- In the creation plan (`@references/rules/plan.md` § 5): the dev dependencies in T1 (`mocktail`, and `sqflite_common_ffi` if SQLite; `flutter_test` and `integration_test` ship with the SDK), then a tests sub-task in T2 and in each feature task (the tests listed in its solution design entry).
 
 If disabled:
-- No `test/` folder, no extra batch. Batch count unchanged (Small: 3 · Medium/Large: 4).
+- No `test/` folder, no tests sub-task in the plan.
 
 ---
 
@@ -18,7 +17,7 @@ If disabled:
 
 - `flutter_test` (SDK) — unit + widget tests.
 - `mocktail` — mocking (no codegen, unlike mockito).
-- `ProviderContainer` + provider overrides (Riverpod) for controller/state tests.
+- `ProviderContainer` + provider overrides (Riverpod) for controller/state tests. A test of an error state passes `retry: noRetry` to the `ProviderContainer` or the `ProviderScope`, as `main.dart` does: without it the provider stays in the loading state and its `.future` does not complete for more than 30 seconds.
 - `integration_test` (SDK) — optional, only if explicitly requested.
 
 `flutter test` runs the suite.
@@ -74,7 +73,7 @@ void main() {
 
 ## Controller test pattern — native design system (if `designSystem: native`)
 
-The pattern above assumes the default `framework` mode (`toastControllerProvider`). When `designSystem: native` (Phase 1), there is **no `toastControllerProvider`**: feedback surfaces as a `SnackBar` / `MaterialBanner` through the global `ScaffoldMessengerKey` in `presentation/messenger.dart` (`@rules/native-design.md §6`). A bare `ProviderContainer` cannot observe it (the key has no mounted `ScaffoldMessengerState`), so assert at the **widget level** — mount the messenger key, drive the controller through the mounted scope, then find the surface:
+The pattern above assumes the default `framework` mode (`toastControllerProvider`). When `designSystem: native` (Phase 1), there is **no `toastControllerProvider`**: feedback surfaces as a `SnackBar` / `MaterialBanner` through the global `ScaffoldMessengerKey` in `presentation/messenger.dart` (`@references/rules/native-design.md §6`). A bare `ProviderContainer` cannot observe it (the key has no mounted `ScaffoldMessengerState`), so assert at the **widget level** — mount the messenger key, drive the controller through the mounted scope, then find the surface:
 
 ```dart
 class MockRecordRepository extends Mock implements RecordRepository {}
@@ -122,4 +121,4 @@ testWidgets('RecordScreen se rend sans erreur', (tester) async {
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: each source module has a matching `_test.dart` (Phase 4 mapping); `flutter test` exit 0; `mocktail` in `dev_dependencies`.
+Detailed in `@references/rules/verification.md`. Key points: each source module has a matching `_test.dart` (Phase 4 mapping); `flutter test` exit 0; `mocktail` in `dev_dependencies`.

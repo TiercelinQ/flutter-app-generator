@@ -1,6 +1,6 @@
 # Layout System - v3.2 (Flutter / Android)
 
-> The **structural defaults** (global structure, AppShell, AppBar, NavigationBar, content area, secondary panel, recurring components, gestures) are shared by **both** design-system modes. The **skin/feedback** parts that reference framework tokens or the custom toast system (notably §6 Toast) apply in `framework` mode only. In `native` mode (`rules/native-design.md`), feedback uses native `SnackBar`/`MaterialBanner` and Material default shapes; the §12 pattern catalog is structural and shared by both modes.
+> The **structural defaults** (global structure, AppShell, AppBar, NavigationBar, content area, secondary panel, recurring components, gestures) are shared by **both** design-system modes. The **skin/feedback** parts that reference framework tokens or the custom toast system (notably §6 Toast) apply in `framework` mode only. In `native` mode (`references/rules/native-design.md`), feedback uses native `SnackBar`/`MaterialBanner` and Material default shapes; the §12 pattern catalog is structural and shared by both modes.
 > Companion layout reference, not a constraint. This file provides: (1) a **proposed default
 > composition** and a **catalog of alternative composition patterns** (§12) that Claude co-designs
 > from in Phase 3, the user amending or replacing freely;
@@ -416,7 +416,7 @@ On mobile, a data table becomes a vertical list of structured items (`ListView.s
 
 - Item: full width, vertical padding `spacing2` (8) + horizontal `spacing4`, min height `touchTarget`.
 - Item structure: main line `weightMedium` `fontSm` `text` + secondary line `fontXs` `textSubtle` + value/action on the right. Figures use `FontFeature.tabularFigures()` and are right-aligned.
-- Sorting: a mobile list has no clickable column headers, so expose a **sort control** in the section header: a dropdown or segmented control picking the sort field, plus a toggle for ascending / descending. The list reorders in place; the control shows the active field and direction and exposes it to TalkBack. (If a genuine `DataTable` is used instead of the list, sort via `DataColumn.onSort` with its ascending flag: same ascending/descending behavior.)
+- Sorting: a mobile list has no clickable column headers, so expose a **sort control** in the section header: a dropdown or segmented control picking the sort field, plus a toggle for ascending / descending. **Every field the item displays is in the control.** The list reorders in place; the control shows the active field and direction and exposes it to TalkBack. Numbers and dates sort by value, text ignores case and accents and sorts its digits as numbers ("2" before "10"). If a genuine `DataTable` is used instead of the list, every data `DataColumn` sets `onSort`; only a presentational column such as the actions column does not. Implemented once by `core/utils/sort.dart` and `widgets/sort_control.dart` (`@references/rules/architecture.md` § Sorting a data list).
 - Separator: 1 `borderSubtle`.
 - Group header (if grouping): `bgSubtle` bg, `weightSemibold` `fontSm`, `textSubtle`, bottom border 2 `borderStrong`.
 - Selected item: `primaryBg` bg, `primary` content **and the 2 `primary` leading bar** (`design-system.md §8`, reserved at rest as a transparent border so nothing shifts). `Semantics(selected: true)`.
@@ -616,7 +616,7 @@ This file does not redefine tokens: it consumes them. Every visual value is trac
 
 ## 12. COMPOSITION PATTERNS
 
-Catalog of alternative composition patterns for the Phase 3 co-design flow. The default composition (§1-§10) is pattern **M1**. Each pattern below is a starting point the user may amend or replace; dimensions are defaults. The retained composition is recorded in `docs/specs/03-surfaces.md` and locked in `docs/specs/04-architect.md`. The patterns are **structural**: they apply in both design-system modes (`framework` and `native`). The feedback spec (§6 toasts, §8 dialogs) applies to every pattern; in `native` mode read it as `SnackBar`/`MaterialBanner`/`AlertDialog` (`rules/native-design.md §6`).
+Catalog of alternative composition patterns for the Phase 3 co-design flow. The default composition (§1-§10) is pattern **M1**. Each pattern below is a starting point the user may amend or replace; dimensions are defaults. The retained composition is recorded in `docs/specs/03-surfaces.md` and locked in `docs/specs/04-architect.md`. The patterns are **structural**: they apply in both design-system modes (`framework` and `native`). The feedback spec (§6 toasts, §8 dialogs) applies to every pattern; in `native` mode read it as `SnackBar`/`MaterialBanner`/`AlertDialog` (`references/rules/native-design.md §6`).
 
 ```mermaid
 flowchart TB
@@ -722,7 +722,7 @@ Sliding side menu opened from a hamburger in the AppBar: for many sections or a 
 
 **When to recommend**: sibling views of one section (All / Active / Archived), compared or switched often; a filter dimension rather than a navigation dimension.
 
-**Implementation notes**: `TabBar` in the AppBar's `bottom:` + `TabBarView` in the body, driven by a `TabController` (`DefaultTabController` or a `TickerProvider` in the screen). Styling centralized in `tabBarTheme` (`app_theme.dart`), never per-screen (`@rules/theme.md`). With reduced motion (`MediaQuery.disableAnimationsOf`), create the controller with `animationDuration: Duration.zero`. The screen publishes the extra 48 dp to `shellInsetsProvider` so toasts sit below the TabBar. **Combines with M1**: the tabs live *inside* one destination, they do not replace the destinations.
+**Implementation notes**: `TabBar` in the AppBar's `bottom:` + `TabBarView` in the body, driven by a `TabController` (`DefaultTabController` or a `TickerProvider` in the screen). Styling centralized in `tabBarTheme` (`app_theme.dart`), never per-screen (`@references/rules/theme.md`). With reduced motion (`MediaQuery.disableAnimationsOf`), create the controller with `animationDuration: Duration.zero`. The screen publishes the extra 48 dp to `shellInsetsProvider` so toasts sit below the TabBar. **Combines with M1**: the tabs live *inside* one destination, they do not replace the destinations.
 
 **Interactions**: toasts (§6) still overlay at the top of the screen, below the AppBar and the TabBar. Secondary panel (§7), dialogs (§8), and gestures (§9) unchanged; the swipe-between-tabs gesture coexists with the swipe-to-delete of a list item (§8): confirm both are wanted.
 

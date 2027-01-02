@@ -28,8 +28,9 @@ Applied to 100% of generated applications. Any deviation requires the contract d
 ## 5. Data storage
 
 - Database, preferences, and files live in the app's private sandbox (default paths) — never world-readable external storage without an explicit, validated feature + permission.
+- No automatic backup: `android:allowBackup="false"` in the manifest (`@references/rules/config.md` § Android). By default Android copies the database, the preferences and the files to the user's Google Drive. A direct phone-to-phone transfer can still copy them from Android 12 on. A feature that needs the cloud backup goes through the contract declaration protocol.
 - No application data committed (`.gitignore`: `*.db`, secrets, keystore).
-- Release signing keystore (only when a Signed release APK / Play Store AAB is chosen in Phase 1 — see `@rules/config.md §Installation methods`): local, gitignored (`android/key.properties`, `*.jks`).
+- Release signing keystore (only when a Signed release APK / Play Store AAB is chosen in Phase 1 — see `@references/rules/config.md §Installation methods`): local, gitignored (`android/key.properties`, `*.jks`).
 
 ## 6. WebView / external content (only if validated in Phase 1)
 
@@ -40,11 +41,11 @@ Applied to 100% of generated applications. Any deviation requires the contract d
 
 - **Do not** interpolate a value into a SQL string — use `?` + `whereArgs`.
 - **Do not** hardcode a secret or store it in `shared_preferences`/SQLite — use `flutter_secure_storage`.
-- **Do not** declare unnecessary Android permissions or enable cleartext traffic.
+- **Do not** declare unnecessary Android permissions, enable cleartext traffic, or leave `android:allowBackup` out of the manifest.
 - **Do not** write app data to shared external storage without a validated feature + permission.
 - **Do not** open a user/data-supplied URL or load untrusted HTML in a WebView.
 - **Do not** log secrets or PII.
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: no hardcoded secret in source/config/prefs; all SQL parameterized; secrets (if any) via `flutter_secure_storage`; Android permissions minimal; no cleartext traffic; app data in private sandbox.
+Detailed in `@references/rules/verification.md`. Key points: no hardcoded secret in source/config/prefs; all SQL parameterized; secrets (if any) via `flutter_secure_storage`; Android permissions minimal; no cleartext traffic; app data in private sandbox, `android:allowBackup="false"`.

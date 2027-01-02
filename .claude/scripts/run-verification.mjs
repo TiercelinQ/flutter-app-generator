@@ -1,7 +1,7 @@
 // Role: run the executable verification ladder (verification.md section A) and summarize the result.
 // Inputs: <root> [--release | --appbundle]
-//   Commands: flutter pub get, dart run build_runner build --delete-conflicting-outputs, flutter analyze,
-//   dart run custom_lint, flutter test (only if test/ contains *_test.dart files), then flutter build apk --debug
+//   Commands: flutter pub get, dart run build_runner build, flutter analyze,
+//   dart analyze --fatal-infos (Riverpod lints, stopped after 5 minutes), flutter test (only if test/ contains *_test.dart files), then flutter build apk --debug
 //   (or --release with --release, flutter build appbundle with --appbundle).
 //   Stops at the first failing command.
 // Outputs: stdout = command / status / duration table, then the first diagnostic lines of the failure.
@@ -32,9 +32,10 @@ function hasTests(dir) {
 
 const steps = [
   { label: "flutter pub get", cmd: "flutter", argv: ["pub", "get"] },
-  { label: "build_runner build", cmd: "dart", argv: ["run", "build_runner", "build", "--delete-conflicting-outputs"] },
+  { label: "build_runner build", cmd: "dart", argv: ["run", "build_runner", "build"] },
   { label: "flutter analyze", cmd: "flutter", argv: ["analyze"] },
-  { label: "custom_lint", cmd: "dart", argv: ["run", "custom_lint"] },
+  // Without an end, the riverpod_lint version does not match the Flutter SDK (config.md, analysis_options.yaml).
+  { label: "dart analyze", cmd: "dart", argv: ["analyze", "--fatal-infos"], minutes: 5 },
 ];
 if (hasTests(join(root, "test"))) steps.push({ label: "flutter test", cmd: "flutter", argv: ["test"] });
 if (bundle) steps.push({ label: "flutter build appbundle", cmd: "flutter", argv: ["build", "appbundle"] });
@@ -48,7 +49,7 @@ for (const s of steps) {
     continue;
   }
   const t0 = Date.now();
-  const opts = { cwd: root, encoding: "utf8", timeout: 30 * 60 * 1000, maxBuffer: 64 * 1024 * 1024 };
+  const opts = { cwd: root, encoding: "utf8", timeout: (s.minutes ?? 30) * 60 * 1000, maxBuffer: 64 * 1024 * 1024 };
   // Windows: flutter and dart are .bat files, hence the single command line passed to the shell.
   const r =
     process.platform === "win32"
@@ -57,7 +58,8 @@ for (const s of steps) {
   const secs = ((Date.now() - t0) / 1000).toFixed(1) + " s";
   if (r.status === 0) rows.push([s.label, "OK", secs]);
   else {
-    rows.push([s.label, `FAILED (code ${r.status ?? r.signal ?? "?"})`, secs]);
+    const stopped = r.error?.code === "ETIMEDOUT";
+    rows.push([s.label, stopped ? "STOPPED (no end, its process may still run)" : `FAILED (code ${r.status ?? r.signal ?? "?"})`, secs]);
     failure = { label: s.label, output: `${r.stdout ?? ""}\n${r.stderr ?? ""}`.trim() };
   }
 }
@@ -67,7 +69,7 @@ for (const r of rows) console.log(`| ${r.join(" | ")} |`);
 if (failure) {
   const diag = failure.output
     .split(/\r?\n/)
-    .filter((l) => /\b(error|warning|info)\b\s*[•-]|error:|Exception|FAILED|Some tests failed/i.test(l))
+    .filter((l) => /\b(error|warning|info)\b\s*[•-]|error:|Exception|FAILED|Some tests failed|stderr = /i.test(l))
     .slice(0, 15);
   console.log(`\nFirst diagnostics from "${failure.label}":`);
   console.log((diag.length ? diag : failure.output.split(/\r?\n/).slice(-15)).join("\n"));

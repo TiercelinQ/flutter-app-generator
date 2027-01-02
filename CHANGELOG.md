@@ -4,6 +4,39 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.0.0] - 2027-01-02
+### Added
+- `.claude/references/rules/plan.md`: single source of every plan of a generated app. Plans live in `docs/plans/` as `NNN-<type>-<slug>.md` (`create`, `feature`, `fix`, `refactor`; `000` reserved for the creation plan), each sub-task a self-sufficient work order, with ticking, stop conditions and resume. Its "Signature check" lists the signatures the tooling would refuse.
+- `.claude/agents/flutter-executor.md`: Sonnet sub-agent that executes one parent task of a validated plan to the letter and stops on a missing decision. `.claude/agents/flutter-design-reviewer.md`: read-only Sonnet agent called once before a plan is validated (Phase 4, `flutter-add-feature`, `flutter-fix-issue`, `flutter-refactor-code`).
+- `flutter-p4-architect` writes `docs/specs/05-solution-design.md` (app-wide design and one entry per feature) and the creation plan, with two blocking validations: contract and solution design, then plan.
+- `.claude/scripts/`: `read-section.mjs` (only the requested sections of a Markdown file), `outline.mjs` (public outline of the code, without bodies), `check-contract.mjs` (files of the contract present, sections of the specs) and `write-delivery-files.mjs` (delivered `.claude/` files, from `.claude/templates/delivery/`).
+- `.claude/standards/`: catalog of official standards, `INDEX.md` plus `dart.md`, `flutter.md`, `riverpod.md` and `android.md` (15 entries each). Each entry quotes its official source page and a check date; the rules win. Plan sub-tasks may cite an entry in `Apply`.
+- One sort implementation for every data list and `DataTable`, in both design system modes (`lib/core/utils/sort.dart`, `sort_control.dart`, `references/rules/architecture.md`); `flutter-p4-architect` records the sort type of each field and `verification.md` §B.6 checks it.
+
+### Changed
+- **BREAKING:** batches and calibration are removed (`## CALIBRATION`, the batch tables of `rules/architecture.md`, the tests batch, `Batch N/[total]`). The creation plan runs T1 foundations (`flutter create`, `pubspec.yaml`, `analysis_options.yaml`, Android files, `flutter pub get`), T2 core, then option tasks and one task per feature end to end, each with its tests.
+- **BREAKING:** the rules move from `.claude/rules/` to `.claude/references/rules/`. Claude Code loads `.claude/rules/` at session start; they are now read on demand.
+- `flutter-p5-development` runs the creation plan through the executor, one call per parent task, without pause. Session S0 is living: created at the start of Phase 5, rewritten at each new element and each stop, frozen at delivery.
+- `flutter-add-feature` (now on Opus) designs only, then the executor writes the code; `flutter-fix-issue` and `flutter-refactor-code` write a plan and delegate. `flutter-load-project`, `flutter-show-state`, `flutter-save-session` and `flutter-app` read `docs/plans/`.
+- `verification.md` classifies the commands as quick (`flutter analyze` and `dart analyze --fatal-infos`) or full, with their cadence inside a plan.
+- The existing scripts are called by the commands they replace (`flutter-run-tests`, `flutter-release`, `flutter-p5-development`, `flutter-add-feature`, `flutter-fix-issue`), with the manual procedure as a fallback when Node is absent.
+- Phases 1 to 5: an existing spec is never overwritten without a confirmation, a missing spec stops the phase, and the questions are grouped with the recommended option first.
+- Skills and agents run on `claude-opus-5-6` and `claude-sonnet-5-6`. Each Sonnet skill gets a "Questions and replies" section (ask only what the skill calls for, choose a sensible option for the rest and say so; short confirmations are a default, not a limit), and `flutter-load-project`, `flutter-generate-readme` and the two agents may write full sentences where one line is not enough. `flutter-p1-scoping` moves to Sonnet, `flutter-p3-surfaces` and `flutter-trace-feature` to Opus.
+- A provider that fails is no longer run again automatically (`ProviderScope(retry: noRetry)`): the error and its retry button show at once.
+
+### Fixed
+- The Riverpod lints run again: `riverpod_lint` 3.1.4 is declared as an analyzer plugin in `analysis_options.yaml` and checked by `dart analyze --fatal-infos`. `custom_lint` no longer ran any Riverpod rule and is removed.
+- The delivered `.gitignore` ignores `*.g.dart`; `static-checks.mjs` reports the missing entry and no longer reports imports the layer rules allow.
+- `--delete-conflicting-outputs`, removed from `build_runner` 2.15, is no longer passed.
+- Delivered `Stop` hook guard (`stop_analyze.dart`): the check runs when the only change is a new folder, or a file whose path has a space or an accent.
+- `bump-release.mjs` lists (and writes) a file only when its version line really changed, and names the files where no version line was found.
+- `flutter-run-tests`: the suite is described as delivered by the tests sub-task of each task, not only of the feature tasks.
+
+### Security
+- `android:allowBackup="false"` in the delivered manifest: Android no longer copies the database and the preferences to the user's Google Drive.
+
+Not run: an app generated end to end with this version.
+
 ## [2.0.1] - 2026-12-28
 ### Changed
 - Delivered `.claude/settings.json` (`flutter-p5-development`): `Bash(flutter:*)`, `Bash(dart:*)` and `Bash(keytool:*)` are replaced by the verification chain: `flutter analyze`, `flutter test`, `flutter pub get`, `flutter build apk --debug`, `dart run build_runner build` and `dart run custom_lint`. In a delivered app, `flutter run`, `flutter install`, `flutter pub add`, the release builds, `keytool` and any other `dart` command now ask for confirmation.

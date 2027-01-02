@@ -20,7 +20,7 @@ const List<String> supportedLocales = ['fr', 'en'];
 
 - Any constant reused in more than one file goes into `core/config.dart`.
 - Database path: resolved at runtime (`getDatabasesPath()`) in `app_database.dart` — never hardcoded.
-- Zero color or dimension in `config.dart` — all visuals live in `tokens.dart` (@rules/theme.md).
+- Zero color or dimension in `config.dart` — all visuals live in `tokens.dart` (@references/rules/theme.md).
 
 ## `pubspec.yaml` — reference dependencies
 
@@ -32,7 +32,7 @@ environment:
 
 dependencies:
   flutter: { sdk: flutter }
-  flutter_riverpod: ^3.1.0     # NB: ^3.3.0 ne résout pas avec riverpod_lint ^3.1.0 + custom_lint ^0.8.0 — garder ^3.1.0
+  flutter_riverpod: ^3.1.0     # flutter_riverpod, riverpod_annotation and riverpod_generator pin each other: keep the three carets, pub picks a matching set
   riverpod_annotation: ^4.0.0
   sqflite: ^2.4.0              # if SQLite DB
   path: ^1.9.0                 # if SQLite DB
@@ -46,10 +46,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   build_runner: ^2.15.0
   riverpod_generator: ^4.0.0
-  riverpod_lint: ^3.1.0             # Riverpod-specific lints (via custom_lint)
-  custom_lint: ^0.8.0              # engine for riverpod_lint
+  # riverpod_lint is NOT listed here: it is an analyzer plugin, declared in analysis_options.yaml
   flutter_launcher_icons: ^0.14.4   # launcher icon — validated by default
-  mocktail: ^1.0.0                  # tests only (Phase 1 tests = Yes) — see @rules/tests.md
+  mocktail: ^1.0.0                  # tests only (Phase 1 tests = Yes) — see @references/rules/tests.md
   # sqflite_common_ffi: ^2.3.0      # tests only, if DB — in-memory SQLite
 
 flutter:
@@ -66,21 +65,40 @@ flutter:
 ```yaml
 include: package:flutter_lints/flutter.yaml
 analyzer:
-  plugins:
-    - custom_lint              # enables riverpod_lint
   language:
     strict-casts: true
     strict-inference: true
     strict-raw-types: true
+plugins:
+  riverpod_lint: 3.1.4         # exact version, no caret: see below
 ```
 
-`riverpod_lint` runs via `dart run custom_lint` (not covered by `flutter analyze` alone) — command included in the last batch instructions.
+`riverpod_lint` is an analyzer plugin (Dart 3.10 / Flutter 3.38 and later), declared in this file only. `custom_lint` is not used: it has run no Riverpod lint since `riverpod_lint` 3.1.0. An app delivered with `custom_lint` has no active Riverpod lint until it is moved to this setup.
+
+- **Command**: `dart analyze --fatal-infos`, included in the install instructions of the README. `flutter analyze` loads the plugin too, but it can end before the plugin has answered and miss findings, and it prints "No issues found" when the plugin does not start.
+- **Exact version, never a caret**: the version follows the Flutter SDK, not the Riverpod version of the app. 3.1.4 works on Flutter 3.44.6 / Dart 3.12.2 (verified 2027-01-02). On that SDK, 3.1.8 (the version `^3.1.0` picks) runs no rule and `dart analyze` never ends. 3.1.9 and later need Dart 3.13.
+- **Proof that the plugin runs**: at the end of plan task T2, and after each change of this version or of the Flutter SDK. Create `lib/application/lint_probe.dart` with the code below, run `dart analyze --fatal-infos`, check that it reports `avoid_public_notifier_properties`, then delete the file.
+
+```dart
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class LintProbe extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  int get probe => 0;
+}
+```
+
+- **The plugin does not start**: this is not an error of the app code. Exit code 4 with "An error occurred while executing an analyzer plugin": the message says whether the network is missing (the command resolves the plugin on pub.dev at each run) or the version cannot be resolved with this SDK. No end after 5 minutes: stop the command, the version does not match the SDK. For a version problem, take the latest version of `riverpod_lint` whose Dart constraint accepts the SDK, then the previous ones, until the proof passes.
+- **Justified exception**: `// ignore: riverpod_lint/<rule>`, with the prefix, above the doc comment of the member. Without the prefix it has no effect.
 
 `dynamic` forbidden unless justified with a comment. DartDoc (`///`) on exported classes and public methods.
 
 ## Android — `gradle.properties`
 
 - `minSdk = 24` set in `android/app/build.gradle.kts` (do not leave `flutter.minSdkVersion`).
+- `android:allowBackup="false"` on the `<application>` of `android/app/src/main/AndroidManifest.xml`: `flutter create` leaves it out, and Android then copies the app data to the user's Google Drive (`@references/rules/security.md` § 5).
 - **Cross-drive Kotlin incremental build (Windows)**: if the project and the Pub cache are on **different drives** (e.g. the project on `D:` while the Pub cache stays under its default `C:\Users\…\AppData\Local\Pub\Cache`), Kotlin incremental compilation of Android plugins (e.g. `share_plus`, `quill_native_bridge_android`) throws `IllegalArgumentException: this and base files have different roots` (`RelocatableFileToPathConverter.toPath`) → `Daemon compilation failed` / `assembleDebug failed`. **Always add** to `android/gradle.properties`:
 
 ```
@@ -93,9 +111,10 @@ kotlin.incremental=false
 
 ## Code generation (Riverpod)
 
-- `.g.dart` files are never delivered — generated by the user:
-  `dart run build_runner build --delete-conflicting-outputs`
-- Command included in the last batch instructions, before `flutter run`.
+- `.g.dart` files are never written by hand, they are generated by:
+  `dart run build_runner build`
+- Run at the end of every plan task that touches an annotated file (`@references/rules/verification.md` §A), and included in the install instructions of the README, before `flutter run`.
+- Git ignores them (§ `.gitignore`): after a clone, the app does not compile until `flutter pub get` and this command have run. The README says so.
 
 ## Internationalization (if enabled in Phase 1)
 
@@ -118,7 +137,7 @@ flutter_launcher_icons:
   adaptive_icon_foreground: assets/icon/icon.png
 ```
 
-- Command: `dart run flutter_launcher_icons` — included in the last batch instructions.
+- Command: `dart run flutter_launcher_icons`, run by plan task T1 (`@references/rules/plan.md` § 5), and included in the install instructions of the README.
 - If the user provides no icon in Phase 1: default Flutter icon, noted in the generated README.
 
 ## Logging (on request only)
@@ -144,14 +163,14 @@ File output on Android: add a handler writing to `getApplicationDocumentsDirecto
 
 ```
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
-dart run custom_lint              # Riverpod lints (riverpod_lint)
+dart run build_runner build
+dart analyze --fatal-infos        # Riverpod lints (riverpod_lint)
 dart run flutter_launcher_icons   # if an icon was provided in Phase 1
 ```
 
 ## Installation methods
 
-The install method is chosen in **Phase 1**. It does not change the generated `lib/` code — only the final build/install steps and whether a keystore is delivered. **Signing is opt-in**: the keystore (`keytool`), `android/key.properties`, and the `signingConfigs` block in `android/app/build.gradle` are delivered **only** for methods C (Signed release APK) and D (Play Store AAB). Methods A and B need no keystore. The generated README documents all four; the chosen one is highlighted.
+The install method is chosen in **Phase 1**. It does not change the generated `lib/` code — only the final build/install steps and whether a keystore is delivered. **Signing is opt-in**: the `signingConfigs` block in `android/app/build.gradle.kts` is delivered, and the keystore (`keytool`) and `android/key.properties` are needed, **only** for methods C (Signed release APK) and D (Play Store AAB). The user creates these two files: they hold passwords, Claude never writes them. Methods A and B need no keystore. The generated README documents all four; the chosen one is highlighted.
 
 ### A — USB direct (`flutter run` / `flutter install`) — default, no signing
 
@@ -183,7 +202,7 @@ Keystore, once per project:
 ```
 keytool -genkey -v -keystore android/app/release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias release
 ```
-`android/key.properties` (gitignored) + `signingConfigs` block in `android/app/build.gradle` — delivered commented in the last batch **only when this method (or D) is selected**.
+`android/key.properties` (gitignored), written by the user from the model given in the README, and the `signingConfigs` block in `android/app/build.gradle.kts`, delivered commented by plan task T1 **only when this method (or D) is selected**.
 ```
 flutter build apk --release       # build/app/outputs/flutter-apk/app-release.apk
 ```
@@ -208,7 +227,7 @@ Uninstalling an Android app removes the app **and its private data** (SQLite DB,
 
 ## `.gitignore`
 
-`flutter create` **already generates** a `.gitignore` at the project root (it ignores `build/`, `.dart_tool/`, `.flutter-plugins*`, `*.iml`, `.idea/`, `android/.gradle/`, and the rest of the toolchain noise). The framework **does not replace it** — it **appends** the block below to the existing file. Delivered in the last batch (`@rules/architecture.md` batch table · `/flutter-p5-development`). Comments in English (the authoring language).
+`flutter create` **already generates** a `.gitignore` at the project root (it ignores `build/`, `.dart_tool/`, `.flutter-plugins*`, `*.iml`, `.idea/`, `android/.gradle/`, and the rest of the toolchain noise). The framework **does not replace it** — it **appends** the block below to the existing file. Delivered by plan task T1 (`@references/rules/plan.md` § 5). Comments in English (the authoring language).
 
 **Append** to the `flutter create` `.gitignore` — do **not** overwrite it:
 
@@ -217,6 +236,10 @@ Uninstalling an Android app removes the app **and its private data** (SQLite DB,
 *.jks
 key.properties
 *.db
+
+# --- Generated code (build_runner) -----------------------------------------
+# Generated again after a clone: dart run build_runner build
+*.g.dart
 
 # --- Claude Code -----------------------------------------------------------
 # Personal, never committed.
@@ -239,11 +262,11 @@ Thumbs.db
 desktop.ini
 ```
 
-- **The real gap this closes**: `flutter create` ignores build artifacts but **not** the Android signing secrets (`*.jks`, `key.properties`) or the local databases (`*.db`) that `@rules/security.md §5` requires kept out of the repo. Those three lines are the security-critical additions; the rest is the Claude Code repo-hygiene socle shared by every stack.
+- **The real gap this closes**: `flutter create` ignores build artifacts but **not** the Android signing secrets (`*.jks`, `key.properties`) or the local databases (`*.db`) that `@references/rules/security.md §5` requires kept out of the repo. Those three lines are the security-critical additions. `*.g.dart` is the other Flutter-specific line: `flutter create` does not ignore the code `build_runner` generates. The rest is the Claude Code repo-hygiene socle shared by every stack.
 - **Do not duplicate** what `flutter create` already ignores (`build/`, `.dart_tool/`, …) — the appended block only adds what is missing.
 - **Never ignored** (delivered assets): `docs/release/CHANGELOG.md` (the negated pattern above), `.claude/settings.json`, the generated root `CLAUDE.md`, `test/` (the standard Flutter test folder — never ignore it), and `tool/` (`seed.dart` and the Stop-hook guard must ship).
 - Verify the appended result with `git add -A` + `git status`, **not** only `git check-ignore` — the negation rules make `check-ignore` misleading.
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: every constant reused in more than one file lives in `lib/core/config.dart` (zero color or dimension there — visuals are tokens); `pubspec.yaml` pins only Phase 1-validated dependencies, caret versions re-confirmed at generation, with `generate: true` + `l10n.yaml` + ARB files iff i18n is on; `analysis_options.yaml` enables `custom_lint` (Riverpod lints) and the strict language modes; `kotlin.incremental=false` present in `android/gradle.properties`; `.g.dart` files never delivered (generated by `build_runner`); signing keystore (`android/key.properties`, `*.jks`) delivered and gitignored only for the signed install methods (C/D, chosen in Phase 1).
+Detailed in `@references/rules/verification.md`. Key points: every constant reused in more than one file lives in `lib/core/config.dart` (zero color or dimension there — visuals are tokens); `pubspec.yaml` pins only Phase 1-validated dependencies, caret versions re-confirmed at generation, with `generate: true` + `l10n.yaml` + ARB files iff i18n is on; `analysis_options.yaml` declares the `riverpod_lint` plugin in an exact version, proven to run, and the strict language modes; `kotlin.incremental=false` present in `android/gradle.properties`; `.g.dart` files never delivered (generated by `build_runner`); signing keystore (`android/key.properties`, `*.jks`) delivered and gitignored only for the signed install methods (C/D, chosen in Phase 1).

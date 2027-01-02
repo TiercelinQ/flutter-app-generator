@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter analyze:*)",
+      "Bash(flutter test:*)",
+      "Bash(flutter pub get:*)",
+      "Bash(flutter build apk --debug)",
+      "Bash(dart run build_runner build:*)",
+      "Bash(dart analyze:*)",
+      "Read",
+      "Write",
+      "Edit"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/secrets/**)",
+      "Write(**/.env)",
+      "Write(**/.env.*)",
+      "Write(**/secrets/**)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Edit(**/secrets/**)",
+      "Write(**/*.g.dart)",
+      "Write(**/.dart_tool/**)",
+      "Write(**/build/**)",
+      "Read(**/key.properties)",
+      "Read(**/*.jks)",
+      "Write(**/key.properties)",
+      "Write(**/*.jks)",
+      "Edit(**/key.properties)",
+      "Edit(**/*.jks)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "flutter analyze" }] }
+    ]
+  }
+}
