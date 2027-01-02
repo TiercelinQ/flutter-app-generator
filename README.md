@@ -186,6 +186,7 @@ Chosen in Phase 1. Two modes; both keep the same structural layout (AppShell, Ap
   - `write-delivery-files.mjs` - delivered `.claude/settings.json` (Phase 5)
   - `bump-release.mjs` - version bump (release)
 - `.claude/templates/delivery/` - templates of the delivered `.claude/settings.json` and of its optional `Stop` hook script
+- `.claude/standards/` - official standards catalog (INDEX + one file per topic, source URL and check date per entry), cited by entry in the plans; the rules win
 
 ---
 

@@ -16,6 +16,7 @@ claude-flutter-framework/
 └── .claude/
     ├── design-system.md      # Référence visuelle contraignante (tokens Dart) - mode framework
     ├── layout.md             # Cadre layout d'accompagnement - catalogue de patterns + composition par défaut + spec toasts
+    ├── standards/            # Catalogue de standards officiels (INDEX + un fichier par sujet, URL et date par entrée), cité par entrée dans les plans ; les rules gagnent
     ├── agents/
     │   ├── flutter-executor.md  # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
     │   └── flutter-design-reviewer.md  # Sous-agent Sonnet en lecture seule : relit un plan et son design avant validation (Phase 4, maintenance)

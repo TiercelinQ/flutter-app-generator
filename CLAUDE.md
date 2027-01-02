@@ -90,6 +90,8 @@ Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one de
 
 In `designSystem: native` mode (Phase 1), the binding visual reference is `references/rules/native-design.md` **instead of** `design-system.md` (and `references/rules/theme.md`); the structural **defaults** of `layout.md` are shared by both modes. The UI skills read the reference matching the mode recorded in `docs/specs/04-architect.md`.
 
+`standards/` is the catalog of **official standards** of the stack (each entry taken from the official documentation, with its source URL and check date). It is **cited by entry** in the plans (`references/rules/plan.md` § 4) and **never read whole**: read `standards/INDEX.md` (the topic → file map), then only the cited entry. The rules win: an entry gives the official origin of a practice, a rule section it points to (`Rule:`) is what applies.
+
 ---
 
 ## STACK (NON-NEGOTIABLE)
