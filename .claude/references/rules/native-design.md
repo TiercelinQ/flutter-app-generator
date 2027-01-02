@@ -42,6 +42,7 @@ This mode is **Flutter only**. The other generators (electron, python) keep thei
 | Persistent danger | `MaterialBanner` (via `ScaffoldMessenger`)                                     |
 | Confirmation / modal | `AlertDialog` via `showDialog` (triggered from `presentation`)              |
 | Lists / forms     | `ListTile` / `TextFormField` with default Material decoration                  |
+| Sort control      | `MenuAnchor` + `IconButton` in `widgets/sort_control.dart`, same behavior as in `framework` mode (`@references/rules/architecture.md` § Sorting a data list) |
 
 - Centralize recurring styling in `app_theme.dart` (`filledButtonTheme`, `inputDecorationTheme`, `snackBarTheme`…) where it reduces repetition, but native defaults are acceptable as-is.
 
@@ -74,7 +75,7 @@ In native mode the generated tree changes only in `presentation/` + `application
 
 ## 8. Verification deltas (vs `@references/rules/verification.md`)
 
-- §B item 6 (design-system compliance): in native mode = colors come from `Theme.of(context).colorScheme` (no raw hex except `seedColor`); spacing/sizes from `AppTokens`; Material components used; **flat-design checks do not apply**.
+- §B item 6 (design-system compliance): in native mode = colors come from `Theme.of(context).colorScheme` (no raw hex except `seedColor`); spacing/sizes from `AppTokens`; Material components used; **flat-design checks do not apply**. The data-list sort check applies unchanged.
 - §B item 8 (errors): in native mode `SnackBar` / `MaterialBanner` / `AlertDialog` are the **expected** surfaces (not forbidden). The escalation rule still holds: business exceptions caught in `application`, surfaced via the messenger.
 
 ## 9. Unchanged across both modes

@@ -101,6 +101,7 @@ Write `docs/specs/05-solution-design.md` (in the user's language) right after th
 2. Feature design - one entry per feature retained in `02-featuring.md`, headed `### F<n> - <feature name>`, numbered in the plan order:
    - Source: the `02-featuring.md` feature and its MoSCoW priority.
    - Components end to end: model, repository, controller, generated provider, screen, widgets, navigation entry, string keys - each a path or name of the contract.
+   - Data lists (only if a screen of the feature shows one, `DataTable` included): each displayed field with its sort type (`text`, `number`, `date`) and the value it sorts on, the order on first display, whether the rows are sorted in memory or by the repository (list loaded by pages), and the actions named as not sortable (`@references/rules/architecture.md` § Sorting a data list). Add `lib/core/utils/sort.dart` and `lib/presentation/widgets/sort_control.dart` to the contract tree for the first such feature.
    - Public signatures: Dart signatures of the model constructor, `fromMap` / `toMap`, the repository methods, the controller `build` and methods, and the widget constructors, each passing the `Signature check` of `@references/rules/plan.md` § 4.
    - Inputs and validation: each field and the checks the controller applies (type, required, bounds, format).
    - Error cases: each case, the exception raised, the feedback shown (type + string key).
@@ -112,7 +113,7 @@ Like the contract, the solution design is **locked**: any later change follows t
 
 ## Write the plan
 
-Once validation 1/2 is given, derive `docs/plans/000-create-<app-slug>.md` from the contract and the solution design, following `@references/rules/plan.md` (§ 5 creation plan, § 4 work-order anatomy). The plan adds no decision: every `Files`, `Implement` and `Apply` line traces to the contract, the design or a rule. `Status: draft`.
+Once validation 1/2 is given, derive `docs/plans/000-create-<app-slug>.md` from the contract and the solution design, following `@references/rules/plan.md` (§ 5 creation plan, § 4 work-order anatomy). The plan adds no decision: every `Files`, `Implement` and `Apply` line traces to the contract, the design or a rule. In `Apply`, cite `layout.md` § 8 Data list for the screen sub-task of a feature with a data list. `Status: draft`.
 
 Design review, once the plan is written: call the `flutter-design-reviewer` agent (Agent tool, `subagent_type: flutter-design-reviewer`) with the project root, the plan path and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`). It checks the design and the plan against the `Signature check` of `@references/rules/plan.md` § 4 and lists what the executor would have to guess. Correct each finding that holds against the rules and the specs. A correction that changes `04-architect.md` or `05-solution-design.md` is a deviation: show only the changed parts and go back to validation 1/2. Do not call the reviewer again after the corrections.
 

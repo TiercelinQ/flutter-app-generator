@@ -71,7 +71,9 @@ my_app/
     ├── core/
     │   ├── config.dart            # Application constants
     │   ├── strings.dart           # Centralized FR strings (only if i18n disabled)
-    │   └── utils/helpers.dart     # Pure functions
+    │   └── utils/
+    │       ├── helpers.dart       # Pure functions
+    │       └── sort.dart          # sortKey + sortRows, if a screen shows a data list (§ Sorting a data list)
     ├── data/
     │   ├── exceptions.dart        # Named business exceptions
     │   ├── database/app_database.dart
@@ -102,6 +104,7 @@ my_app/
             ├── app_dialog.dart    # focus on Cancel, named route
             ├── app_button.dart    # three sizes, variants from AppButtonStyles
             ├── app_panel.dart     # N2 panel (bgPanel, 1 border)
+            ├── sort_control.dart  # field menu + direction toggle, if a screen shows a data list (§ Sorting a data list)
             ├── app_selectable_tile.dart # selected item with the 2-wide leading bar, Semantics(selected)
             └── [entity]_…​.dart
 ```
@@ -109,6 +112,62 @@ my_app/
 (+ `l10n.yaml` + `lib/l10n/app_fr.arb`, `app_en.arb` if i18n — see `@references/rules/config.md`. If i18n disabled: `core/strings.dart` instead of the ARB files.)
 
 > **Native design system (`designSystem: native`) — tree deltas** (`@references/rules/native-design.md §7`): remove `application/theme_controller.dart`'s sibling `application/toast_controller.dart`, and `presentation/theme/app_text_theme.dart`, `button_styles.dart`, `presentation/widgets/toast_host.dart`, `toast_overlay.dart`, `toast_card.dart`, `app_dialog.dart`, `app_button.dart`, `app_panel.dart` (native `SnackBar`/`MaterialBanner`/`AlertDialog` and native buttons replace them). Add `presentation/messenger.dart` (global `ScaffoldMessengerKey` + helpers). `presentation/theme/tokens.dart` keeps `AppTokens` + a single `seedColor`; `app_theme.dart` builds `ColorScheme.fromSeed` light/dark with no `AppColors` extension. The rest of the tree is unchanged.
+
+## Sorting a data list
+
+One implementation for every data list and `DataTable`, in both design system modes (`layout.md` § 8 Data list). `lib/core/utils/sort.dart` and `lib/presentation/widgets/sort_control.dart` enter the contract as soon as one screen shows a data list; the first feature task that needs them delivers them. A screen never re-implements sorting.
+
+- **Fields**: an enum in the model file, `enum RecordSortField { name, size, updatedAt }`, with one value per field the item displays. The order on first display (field and direction) is written in the design entry.
+- **State**: a provider beside the entity controller, class `RecordSort` (`recordSortProvider`), state `({RecordSortField field, bool ascending})`, method `sortOn(RecordSortField field, {required bool ascending})`. Choosing another field sorts it ascending; the toggle reverses the active one.
+- **All rows in memory**: the list provider watches `recordSortProvider` and returns `sortRows(rows, (row) => switch (sort.field) { ... }, ascending: sort.ascending)`. The value is the typed one (`int`, `double`, `DateTime`, `String`), never the formatted text: as text, "100 KB" sorts before "20 KB".
+- **Rows loaded by pages from SQLite**: the repository sorts, otherwise only the loaded pages are in order. The method takes the field and the direction, and a `switch` on the enum gives the column, a constant (`orderBy` takes no `?`, so no other text ever enters it); the primary key closes the `ORDER BY`. A text field sorts on a `<column>_key` column the repository fills with `sortKey(value)`: SQLite orders neither accents nor numbers inside a text.
+- **Control**: `SortControl<F extends Enum>({required Map<F, String> fields, required F active, required bool ascending, required void Function(F field, {required bool ascending}) onChanged})`, a menu of the fields and a direction button whose `tooltip` states the current direction.
+- **`DataTable`**: `sortColumnIndex`, `sortAscending` and an `onSort` on every data `DataColumn`, calling the same provider; only a presentational column such as the actions column has none.
+
+```dart
+// lib/core/utils/sort.dart
+const _folds = {
+  'a': 'àáâãäå', 'ae': 'æ', 'c': 'ç', 'e': 'èéêë', 'i': 'ìíîï', 'n': 'ñ',
+  'o': 'òóôõö', 'oe': 'œ', 's': 'š', 'ss': 'ß', 'u': 'ùúûü', 'y': 'ýÿ', 'z': 'ž',
+};
+final _base = {
+  for (final MapEntry(:key, :value) in _folds.entries)
+    for (final letter in value.split('')) letter: key,
+};
+
+/// Key whose plain comparison, in Dart or in SQLite, follows the reading order
+/// of [text]: case and accents ignored, digits compared as numbers.
+String sortKey(String text) => text
+    .toLowerCase()
+    .split('')
+    .map((letter) => _base[letter] ?? letter)
+    .join()
+    .replaceAllMapped(RegExp(r'\d+'), (match) => match[0]!.padLeft(12, '0'));
+
+/// Copy of [rows] sorted on [value] (text, number or date). Rows without a
+/// value come last in both directions; equal rows keep their order.
+List<T> sortRows<T>(
+  List<T> rows,
+  Comparable<Object?>? Function(T row) value, {
+  required bool ascending,
+}) {
+  Comparable<Object?>? keyOf(T row) {
+    final raw = value(row);
+    return raw is String ? sortKey(raw) : raw;
+  }
+
+  final keyed = [for (final (i, row) in rows.indexed) (i, row, keyOf(row))];
+  keyed.sort((a, b) {
+    final (x, y) = (a.$3, b.$3);
+    if (x == null || y == null) {
+      return x == y ? a.$1 - b.$1 : (x == null ? 1 : -1);
+    }
+    final order = ascending ? x.compareTo(y) : y.compareTo(x);
+    return order != 0 ? order : a.$1 - b.$1;
+  });
+  return [for (final (_, row, _) in keyed) row];
+}
+```
 
 ## Startup order
 

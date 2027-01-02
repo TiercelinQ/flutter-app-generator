@@ -89,7 +89,7 @@ Produce (in the user's language):
 
 ## Step 3b - Solution design entry
 
-Write the design entry of the feature, `### F<n> - <feature name>` (next free number), with the rubrics of `/flutter-p4-architect` "Write the solution design" § 2: source, components end to end, public signatures, inputs and validation, error cases and their feedback, data flow, acceptance criteria, tests (if tests are on for the feature). It decides everything the executor would otherwise decide. Show it after the diff.
+Write the design entry of the feature, `### F<n> - <feature name>` (next free number), with the rubrics of `/flutter-p4-architect` "Write the solution design" § 2: source, components end to end, data lists and the sort of each field (if the feature shows one), public signatures, inputs and validation, error cases and their feedback, data flow, acceptance criteria, tests (if tests are on for the feature). It decides everything the executor would otherwise decide. Show it after the diff.
 
 → Validation 1/2 required (diff + design entry) with `AskUserQuestion`: `Validate (recommended)` / `Adjust`. Once validated, apply the diff to `docs/specs/04-architect.md` and append the entry to `docs/specs/05-solution-design.md` § 2, before any code is written: the executor reads them.
 
@@ -99,7 +99,7 @@ Write `docs/plans/NNN-feature-<slug>.md` (next global number, `@references/rules
 
 - Data: immutable model (`fromMap`/`toMap`) + repository, sole data access point; named business exceptions (`lib/data/exceptions.dart`); every SQL query parameterized (`?` + `whereArgs`). DB migration needed → bump `dbVersion` in `lib/core/config.dart`, add the `onUpgrade` entry in `lib/data/database/app_database.dart`.
 - Application: `@riverpod` controller (codegen, never a manual provider) with **input validation** (`@references/rules/security.md`); business exceptions intercepted, feedback of the mode triggered (`toastControllerProvider` in `framework` mode, `lib/presentation/messenger.dart` in `native` mode).
-- Presentation: screen or widget consuming providers only (`ref.watch`/`ref.read`), no business logic, navigation entry. New visual values → `framework`: tokens in `tokens.dart`; `native`: `Theme.of(context).colorScheme` for colors, `AppTokens` for spacing and sizes.
+- Presentation: screen or widget consuming providers only (`ref.watch`/`ref.read`), no business logic, navigation entry. Data list → `layout.md` § 8 Data list, sort included. New visual values → `framework`: tokens in `tokens.dart`; `native`: `Theme.of(context).colorScheme` for colors, `AppTokens` for spacing and sizes.
 - New user-facing strings → every ARB file, or `lib/core/strings.dart` if i18n off, in a sub-task placed before the code that reads them.
 - Tests (if tests are on for the feature): last sub-task.
 
