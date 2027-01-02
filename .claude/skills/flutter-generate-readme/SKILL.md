@@ -30,7 +30,7 @@ Use the native Claude Code tools (no shell — Windows-compatible):
    - Read `pubspec.yaml`, `lib/core/` (config, strings, utils), `lib/data/` (exceptions, database, models, repositories), `lib/application/`, `lib/presentation/` (theme, screens, widgets), `l10n.yaml` (if present).
    - Detect `test/` via `Glob` `test/**/*_test.dart`.
    - When specs and code disagree, the code is what shipped — describe the code and note the divergence.
-2. Generate `README.md` at the root via `Write`. Write the README in English (public-facing document) — see `@rules/readme.md`:
+2. Generate `README.md` at the root via `Write`. Write the README in English (public-facing document) — see `@references/rules/readme.md`:
 
 ```markdown
 # [APP_NAME] — v[VERSION]
@@ -78,7 +78,7 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs # .g.dart
 dart run custom_lint # Riverpod lints
 dart run flutter_launcher_icons # if an icon was provided
-[Then the 4 install methods, USB direct first — see @rules/config.md §Installation methods.
+[Then the 4 install methods, USB direct first — see @references/rules/config.md §Installation methods.
 Highlight the one chosen in Phase 1. Signing/keystore steps only for Signed release APK / Play Store AAB.
 Uninstall: clean removal (app + private data) — both cases documented (dev/sideload A/B/C vs Play Store D); highlight the one matching the Phase 1 choice.]
 

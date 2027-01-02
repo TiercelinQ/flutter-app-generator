@@ -38,7 +38,7 @@ A **breaking change** (incompatible with the previous version) is marked with a 
 ## Version source — single source + mirror + `+N` build number
 
 - **Canonical**: `pubspec.yaml` `version: x.y.z+N`. The `x.y.z` part is the SemVer version (Android `versionName`); **`+N` is the Android build number** (`versionCode`), which Android requires to be a **monotonically increasing integer** — every install of a new build must have a higher `N` than the one it replaces.
-- **Mirror**: `lib/core/config.dart` `appVersion` — must equal the `x.y.z` part of `pubspec.yaml` `version` at all times (the mirror carries **no `+N`** — it is the semantic version string only). `/flutter-release` writes both; verification asserts the equality (`@rules/verification.md`).
+- **Mirror**: `lib/core/config.dart` `appVersion` — must equal the `x.y.z` part of `pubspec.yaml` `version` at all times (the mirror carries **no `+N`** — it is the semantic version string only). `/flutter-release` writes both; verification asserts the equality (`@references/rules/verification.md`).
 - The version at the **top released block** of `docs/release/CHANGELOG.md` uses the `x.y.z` form (**no `+N`** — the build number is a packaging detail, not release history) and must match the canonical `x.y.z`. Between releases, `[Unreleased]` sits above it and carries the pending entries.
 
 ## SemVer mapping (per maintenance operation)
@@ -53,7 +53,7 @@ Operations **accumulate** entries under `[Unreleased]` — they do **not** bump 
 | `migrate-design` | `Changed` (UI migrated to design system v2.1) | MINOR |
 | breaking change (any op) | `**BREAKING:**` marker (`Changed`/`Removed`) | MAJOR |
 
-> `migrate-design` is **framework-mode only** (native-mode apps are not concerned — `@rules/native-design.md`). Versioning itself is **mode-agnostic**: both `framework` and `native` apps keep the same changelog and the same `pubspec.yaml` version source.
+> `migrate-design` is **framework-mode only** (native-mode apps are not concerned — `@references/rules/native-design.md`). Versioning itself is **mode-agnostic**: both `framework` and `native` apps keep the same changelog and the same `pubspec.yaml` version source.
 
 ## Release inference (`/flutter-release`)
 
@@ -68,7 +68,7 @@ The inferred increment is **proposed** to the user (`AskUserQuestion`, inferred 
 ### What counts as breaking (MAJOR) for a Flutter Android app
 
 - A feature/screen removed that a user relied on.
-- A `sqflite` DB schema migration that cannot read the previous data format (`onUpgrade` drops/rewrites data — `@rules/architecture.md`).
+- A `sqflite` DB schema migration that cannot read the previous data format (`onUpgrade` drops/rewrites data — `@references/rules/architecture.md`).
 - A config/preferences format change that requires manual user action.
 - Raising `minSdkVersion` (dropping support for older Android versions that could run the previous release).
 
@@ -85,4 +85,4 @@ The inferred increment is **proposed** to the user (`AskUserQuestion`, inferred 
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: `docs/release/CHANGELOG.md` present and Keep a Changelog-shaped; the top released version (`x.y.z`, no `+N`) matches the `x.y.z` part of `pubspec.yaml` `version` and `lib/core/config.dart` `appVersion` (all three equal); every maintenance change added an `[Unreleased]` entry in the right category (no silent change); after a release, `[Unreleased]` is reset empty, the cut block carries the correct version + date, and `pubspec.yaml` `+N` was incremented.
+Detailed in `@references/rules/verification.md`. Key points: `docs/release/CHANGELOG.md` present and Keep a Changelog-shaped; the top released version (`x.y.z`, no `+N`) matches the `x.y.z` part of `pubspec.yaml` `version` and `lib/core/config.dart` `appVersion` (all three equal); every maintenance change added an `[Unreleased]` entry in the right category (no silent change); after a release, `[Unreleased]` is reset empty, the cut block carries the correct version + date, and `pubspec.yaml` `+N` was incremented.

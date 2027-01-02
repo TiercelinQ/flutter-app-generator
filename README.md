@@ -126,7 +126,7 @@ my_app/
 
 ## Versioning & changelog
 
-Every generated app carries a SemVer version and a changelog at `docs/release/CHANGELOG.md` (Keep a Changelog format, written in English). Maintenance skills (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulate entries under `## [Unreleased]`; `/flutter-release` freezes them into a dated version block and bumps the version source (`pubspec.yaml` `version: x.y.z+N`, where the Android build number `N` is incremented on each bump, mirrored in `lib/core/config.dart`). The version is never bumped silently. See `rules/versioning.md`.
+Every generated app carries a SemVer version and a changelog at `docs/release/CHANGELOG.md` (Keep a Changelog format, written in English). Maintenance skills (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulate entries under `## [Unreleased]`; `/flutter-release` freezes them into a dated version block and bumps the version source (`pubspec.yaml` `version: x.y.z+N`, where the Android build number `N` is incremented on each bump, mirrored in `lib/core/config.dart`). The version is never bumped silently. See `references/rules/versioning.md`.
 
 ---
 
@@ -144,7 +144,7 @@ Chosen in Phase 1. Two modes; both keep the same structural layout (AppShell, Ap
 - **Accessibility** - WCAG 2.1 AA checked on every text and control pair (accent darkened until white text and text on the background reach 4.5:1), focus ring drawn inside the control, no state carried by color alone, a visible alternative to every swipe, TalkBack live region for danger toasts, reduced motion honored
 - **Custom overlay toasts only** - no native `SnackBar`, no raw `AlertDialog`, no inline banner
 
-### Native mode (Flutter only) — `.claude/rules/native-design.md`
+### Native mode (Flutter only) — `.claude/references/rules/native-design.md`
 
 - **Standard Material 3** - `ThemeData(useMaterial3: true)`, default Material shapes/elevation/ripples
 - **`ColorScheme.fromSeed`** - a single seed color drives the full light + dark schemes; colors read from `Theme.of(context).colorScheme`. `AppTokens` (spacing/sizes/durations) kept; no color token classes
@@ -155,13 +155,13 @@ Chosen in Phase 1. Two modes; both keep the same structural layout (AppShell, Ap
 
 ## Architecture
 
-`.claude/rules/architecture.md` enforces strict unidirectional imports: `presentation` (`ref.watch`/`ref.read`) → `application` (Riverpod notifiers) → `data` (repositories → SQLite). `data` never imports Flutter UI or Riverpod; `presentation` never touches repositories directly. Riverpod 3 with code generation (`@riverpod` + build_runner; `.g.dart` files are user-generated, never delivered).
+`.claude/references/rules/architecture.md` enforces strict unidirectional imports: `presentation` (`ref.watch`/`ref.read`) → `application` (Riverpod notifiers) → `data` (repositories → SQLite). `data` never imports Flutter UI or Riverpod; `presentation` never touches repositories directly. Riverpod 3 with code generation (`@riverpod` + build_runner; `.g.dart` files are user-generated, never delivered).
 
 ---
 
 ## Security
 
-`.claude/rules/security.md` is non-negotiable, applied to 100% of generated apps: every input validated in the data layer, 100% parameterized SQL (`?` + `whereArgs`), secrets only in `flutter_secure_storage` (Android Keystore, never prefs/DB), minimal Android permissions, no cleartext traffic, app data in the private sandbox. `/flutter-fix-issue` and `/flutter-add-feature` always route through it.
+`.claude/references/rules/security.md` is non-negotiable, applied to 100% of generated apps: every input validated in the data layer, 100% parameterized SQL (`?` + `whereArgs`), secrets only in `flutter_secure_storage` (Android Keystore, never prefs/DB), minimal Android permissions, no cleartext traffic, app data in the private sandbox. `/flutter-fix-issue` and `/flutter-add-feature` always route through it.
 
 ---
 
@@ -170,7 +170,7 @@ Chosen in Phase 1. Two modes; both keep the same structural layout (AppShell, Ap
 - [GUIDE.md](GUIDE.md) - full usage guide (FR)
 - `.claude/design-system.md` - visual token reference (framework mode)
 - `.claude/layout.md` - layout companion (pattern catalog + proposed default composition — structural defaults shared by both modes)
-- `.claude/rules/` - domain rules:
+- `.claude/references/rules/` - domain rules:
   - `architecture.md` · `theme.md` · `errors.md` · `config.md` · `security.md` · `tests.md` · `readme.md` · `versioning.md`
   - `native-design.md` - native Material 3 profile (when native mode is chosen)
   - `verification.md` - single source of truth for executable + static checks

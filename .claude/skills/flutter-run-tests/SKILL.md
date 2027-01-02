@@ -25,7 +25,7 @@ A short report in the user's language stating what passed, with command output a
 
 ## Steps
 
-1. **Apply `@rules/verification.md §A`** in order:
+1. **Apply `@references/rules/verification.md §A`** in order:
    ```
    flutter pub get
    dart run build_runner build --delete-conflicting-outputs
@@ -36,13 +36,13 @@ A short report in the user's language stating what passed, with command output a
    ```
 2. **Capture output**. A non-zero exit or any reported issue is a failure — quote the relevant lines.
 3. **Report** (in the user's language): which commands passed, with proof. On failure: name the command, the `file:line`, and hand off to `/flutter-fix-issue` for the root cause (do not patch here unless the user asks).
-4. If the **Flutter SDK is not available** in the environment: say so plainly, do the static read-through (`@rules/verification.md §B`), and list the exact commands the user must run themselves. Never claim a clean analyzer you could not execute.
+4. If the **Flutter SDK is not available** in the environment: say so plainly, do the static read-through (`@references/rules/verification.md §B`), and list the exact commands the user must run themselves. Never claim a clean analyzer you could not execute.
 
 ## Test creation policy
 
 - Tests are opt-in at Phase 1. If enabled, the suite (`flutter_test` + `mocktail`) was delivered in its dedicated batch — run it (`flutter test`).
 - **Do not create a test suite if the project has none** (Phase 1 tests = No). Run only what exists under `test/`.
-- If the user **explicitly asks** to add tests later: follow `@rules/tests.md` (`flutter_test` + `mocktail`, `ProviderContainer` overrides, widget smoke, in-memory/temp DB). Confirm scope, then add `mocktail` to `dev_dependencies`.
+- If the user **explicitly asks** to add tests later: follow `@references/rules/tests.md` (`flutter_test` + `mocktail`, `ProviderContainer` overrides, widget smoke, in-memory/temp DB). Confirm scope, then add `mocktail` to `dev_dependencies`.
 
 ## Anti-patterns — what NOT to do
 

@@ -1,6 +1,6 @@
 # Design System - v2.1 (Flutter / Android)
 
-> **Applies when `designSystem: framework` (Phase 1 default).** If `designSystem: native` was chosen, ignore this file for colors and components and follow `rules/native-design.md` (Material 3, `ColorScheme.fromSeed`); `AppTokens` (spacing, sizes, durations, `touchTarget`), the accessibility rules (§12) and the structural layout of `layout.md` stay shared.
+> **Applies when `designSystem: framework` (Phase 1 default).** If `designSystem: native` was chosen, ignore this file for colors and components and follow `references/rules/native-design.md` (Material 3, `ColorScheme.fromSeed`); `AppTokens` (spacing, sizes, durations, `touchTarget`), the accessibility rules (§12) and the structural layout of `layout.md` stay shared.
 > Binding reference for all Flutter/Dart Android applications.
 > Inseparable from `layout.md` (v3.2).
 > All tokens are Dart constants declared in `lib/presentation/theme/tokens.dart`, consumed exclusively by `app_theme.dart` and by widgets through the theme.
@@ -23,7 +23,7 @@
 | v1.1    | 2026-06-14 | line-height · dark semantic backgrounds · WCAG AA target · overlay layering |
 | v1.0    | initial    | Dart-token port: typography, colors, spacing, components, states (touchTarget, sp units) |
 
-> This file shares the palette, the derivation model and every token value with the Electron `design-system.md v2.1` and the Python `design-system.md v2.1`. Only the mechanics differ (Dart constants and `ThemeData` instead of CSS custom properties or QSS). The 2026-11-28 AA floor of those two files is not applied here: the default-palette values match, but derived tokens can differ for another accent. Per-file versions: theme rules in `rules/theme.md`, layout in `layout.md`.
+> This file shares the palette, the derivation model and every token value with the Electron `design-system.md v2.1` and the Python `design-system.md v2.1`. Only the mechanics differ (Dart constants and `ThemeData` instead of CSS custom properties or QSS). The 2026-11-28 AA floor of those two files is not applied here: the default-palette values match, but derived tokens can differ for another accent. Per-file versions: theme rules in `references/rules/theme.md`, layout in `layout.md`.
 
 Every generated application references the active version in its `README.md`.
 
@@ -1123,7 +1123,7 @@ Ratios are computed from the hex values with the WCAG relative-luminance formula
 | `textMuted` on `bg` | 2.54 | 3.40 | exempt: disabled or decorative only |
 | `border` on `bg` | 1.41 | 1.85 | decorative separator only, never the sole edge of a control |
 
-> For any other palette, Phase 1 runs the AA check on: `text`/`bg`, `textSubtle`/`bg`, `primary`/`bg`, `onPrimary`/`primary600`, each `*600` on `bg` and on its `*50`, and the filled-button ring; it reports failures without blocking (`rules/theme.md`).
+> For any other palette, Phase 1 runs the AA check on: `text`/`bg`, `textSubtle`/`bg`, `primary`/`bg`, `onPrimary`/`primary600`, each `*600` on `bg` and on its `*50`, and the filled-button ring; it reports failures without blocking (`references/rules/theme.md`).
 
 ---
 

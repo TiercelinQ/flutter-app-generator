@@ -25,7 +25,7 @@ Updated `docs/release/CHANGELOG.md` (a new released block + reset `[Unreleased]`
 
 The project must be loaded (`/flutter-load-project`, OR `docs/specs/04-architect.md` / README present). If the project root has not been provided in this flow, first ask: `Project root? (folder path)`.
 
-Load context: `@rules/versioning.md` (+ `@rules/verification.md`).
+Load context: `@references/rules/versioning.md` (+ `@references/rules/verification.md`).
 
 ## Step 1 — Read the current state
 
@@ -40,7 +40,7 @@ If `[Unreleased]` has no entry: tell the user there is nothing to release (curre
 
 ## Step 3 — Infer and propose the increment
 
-Apply the inference of `@rules/versioning.md`:
+Apply the inference of `@references/rules/versioning.md`:
 
 1. Any `**BREAKING:**` marker or a `Removed` entry → **MAJOR**.
 2. Else any `Added` entry → **MINOR**.
@@ -48,7 +48,7 @@ Apply the inference of `@rules/versioning.md`:
 
 Compute the three candidate versions from the current one. Ask with `AskUserQuestion` (single question), the inferred increment **first and marked `(recommended)`**:
 
-- `MAJOR → <x+1>.0.0` — [what counts as breaking, per `@rules/versioning.md`]
+- `MAJOR → <x+1>.0.0` — [what counts as breaking, per `@references/rules/versioning.md`]
 - `MINOR → <x>.<y+1>.0` — new backward-compatible feature(s)
 - `PATCH → <x>.<y>.<z+1>` — fixes / internal changes only
 
@@ -59,14 +59,14 @@ Show the accumulated `[Unreleased]` entries above the question so the user decid
 On confirmation, using the chosen version `NEW` (`x.y.z` form) and the session date `<YYYY-MM-DD>`:
 
 1. In `docs/release/CHANGELOG.md`: rename `## [Unreleased]` content into a new block `## [NEW] - <YYYY-MM-DD>` (keep the category order Added/Changed/Fixed/Removed/Security), and insert a fresh empty `## [Unreleased]` above it. The block uses the `x.y.z` form — **no `+N`** in the changelog.
-2. Bump the **canonical** version: `pubspec.yaml` `version` → `NEW+<N+1>`. Keep the `x.y.z` part = `NEW` **and increment the Android build number** `N` → `N+1` (Android requires a monotonically increasing build number — `@rules/versioning.md`).
+2. Bump the **canonical** version: `pubspec.yaml` `version` → `NEW+<N+1>`. Keep the `x.y.z` part = `NEW` **and increment the Android build number** `N` → `N+1` (Android requires a monotonically increasing build number — `@references/rules/versioning.md`).
 3. Sync the **mirror**: `lib/core/config.dart` `appVersion` → `NEW` (the `x.y.z` part only, **no `+N`**; must equal the `x.y.z` part of `pubspec.yaml` `version`).
-4. Update the README **title line** to the new version: `# [APP_NAME] — v[NEW]` (`x.y.z` form, **no `+N`**) — a **targeted edit** of that single line, never a full README regeneration (`@rules/readme.md §When to refresh`).
+4. Update the README **title line** to the new version: `# [APP_NAME] — v[NEW]` (`x.y.z` form, **no `+N`**) — a **targeted edit** of that single line, never a full README regeneration (`@references/rules/readme.md §When to refresh`).
 5. Do **not** touch `docs/specs/`, the rest of the README (only the title line above moves), or the app `CLAUDE.md` origin (that records the framework version, not the app version).
 
 ## Step 5 — Verify + hand off
 
-1. Apply `@rules/verification.md` version consistency: the top released version == the `x.y.z` part of `pubspec.yaml` `version` == `config.dart appVersion`; the `+N` build number was incremented; the README title line shows `v[NEW]`; `[Unreleased]` reset empty.
+1. Apply `@references/rules/verification.md` version consistency: the top released version == the `x.y.z` part of `pubspec.yaml` `version` == `config.dart appVersion`; the `+N` build number was incremented; the README title line shows `v[NEW]`; `[Unreleased]` reset empty.
 2. Output the cut version block verbatim in a fenced markdown snippet — ready to paste into a GitHub / Play Store release note.
 3. Remind the user that committing and tagging are theirs to do (this skill never commits): e.g. `git commit -am "release: vNEW"` then `git tag vNEW`.
 
@@ -83,4 +83,4 @@ On confirmation, using the chosen version `NEW` (`x.y.z` form) and the session d
 ## When the user asks something adjacent
 
 - **"Just bump to X.Y.Z"** → honor an explicit version, but still move `[Unreleased]` into the dated block, increment `+N`, and sync the mirror.
-- **"Release and build the APK/AAB"** → do the changelog + version bump; the actual build (`flutter build apk --release` / `flutter build appbundle --release`, `@rules/config.md`) and any commit/tag stay the user's action (surface the commands).
+- **"Release and build the APK/AAB"** → do the changelog + version bump; the actual build (`flutter build apk --release` / `flutter build appbundle --release`, `@references/rules/config.md`) and any commit/tag stay the user's action (surface the commands).

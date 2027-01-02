@@ -29,7 +29,7 @@ A validated plan, then the refactored files on disk + a passing verification + a
 
 ## Steps
 
-1. **Load context**: `docs/specs/04-architect.md` (records the **design system mode**), then `layout.md` · `@rules/architecture.md` · `@rules/security.md`, and the mode's theming reference: `design-system.md` + `@rules/theme.md` if `framework`; `@rules/native-design.md` if `native` (not auto-imported). Keep the app in its existing mode. If the app is on framework design system v1.x or v2.0 (README reference — see `/flutter-load-project` step 5), refactor within the app's own conventions; the upgrade path for a v1.x app is `/flutter-migrate-design`, on request (none is provided for v2.0).
+1. **Load context**: `docs/specs/04-architect.md` (records the **design system mode**), then `layout.md` · `@references/rules/architecture.md` · `@references/rules/security.md`, and the mode's theming reference: `design-system.md` + `@references/rules/theme.md` if `framework`; `@references/rules/native-design.md` if `native` (not auto-imported). Keep the app in its existing mode. If the app is on framework design system v1.x or v2.0 (README reference — see `/flutter-load-project` step 5), refactor within the app's own conventions; the upgrade path for a v1.x app is `/flutter-migrate-design`, on request (none is provided for v2.0).
 
 2. **Diagnose** what is actually wrong: duplication, a widget doing business logic, a god-controller, a token bypassed by a hardcoded value, a layer violation. Anchor each finding to `file:line`.
 
@@ -39,11 +39,11 @@ A validated plan, then the refactored files on disk + a passing verification + a
 
 4. **Propose the plan** (in the user's language): the findings, the proposed change per finding (factorize/leave + where the helper lives), the files touched, and the explicit promise of **zero behavior change** and **zero security regression**. Wait for validation.
 
-5. **Apply** only after validation. Minimum diff. Respect the layers, the contract, and `@rules/security.md`.
+5. **Apply** only after validation. Minimum diff. Respect the layers, the contract, and `@references/rules/security.md`.
 
-6. **Verify**: `@rules/verification.md §A` — behavior is unchanged, analyzer clean. If the structure changed (new shared file, moved code), update `docs/specs/04-architect.md` and regenerate the README (`@rules/readme.md`).
+6. **Verify**: `@references/rules/verification.md §A` — behavior is unchanged, analyzer clean. If the structure changed (new shared file, moved code), update `docs/specs/04-architect.md` and regenerate the README (`@references/rules/readme.md`).
 
-7. **Changelog**: append a `### Changed` entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`) — in English, one line describing the internal restructuring, no version bump (the bump happens at `/flutter-release`; a refactor infers PATCH). If the file is absent (legacy app), skip silently and suggest `/flutter-load-project`. Skip if the refactor is trivially invisible (e.g. renamed a local variable).
+7. **Changelog**: append a `### Changed` entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`) — in English, one line describing the internal restructuring, no version bump (the bump happens at `/flutter-release`; a refactor infers PATCH). If the file is absent (legacy app), skip silently and suggest `/flutter-load-project`. Skip if the refactor is trivially invisible (e.g. renamed a local variable).
 
 ## Anti-patterns — what NOT to do
 

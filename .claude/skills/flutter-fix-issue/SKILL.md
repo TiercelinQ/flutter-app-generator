@@ -13,7 +13,7 @@ Debugger — find the root cause and fix it cleanly, never paper over it.
 
 ## Goal
 
-Resolve the failure so the relevant `@rules/verification.md` checks pass, with the minimum correct change.
+Resolve the failure so the relevant `@references/rules/verification.md` checks pass, with the minimum correct change.
 
 ## Deliverable
 
@@ -49,12 +49,12 @@ Read the actual error before touching code. Classify, then act in this order:
 
 First read the **design system mode** in `docs/specs/04-architect.md` — the correct fix depends on it.
 
-- `framework`: hardcoded color/size, missing dark-mode handling, raw `SnackBar`/`AlertDialog`, a shadow/elevation or a literal radius (the token is 5, nested 3) → route the value through `tokens.dart`/`context.colors`, or replace the native widget with the framework one (`AppDialog`, toast). See `@rules/theme.md` / `@rules/errors.md`.
-- `native`: raw hex instead of `colorScheme`, a magic number instead of `AppTokens`, or a custom toast/dialog where Material is expected → route colors through `Theme.of(context).colorScheme`, spacing through `AppTokens`, use `SnackBar`/`MaterialBanner`/`AlertDialog`. See `@rules/native-design.md`.
+- `framework`: hardcoded color/size, missing dark-mode handling, raw `SnackBar`/`AlertDialog`, a shadow/elevation or a literal radius (the token is 5, nested 3) → route the value through `tokens.dart`/`context.colors`, or replace the native widget with the framework one (`AppDialog`, toast). See `@references/rules/theme.md` / `@references/rules/errors.md`.
+- `native`: raw hex instead of `colorScheme`, a magic number instead of `AppTokens`, or a custom toast/dialog where Material is expected → route colors through `Theme.of(context).colorScheme`, spacing through `AppTokens`, use `SnackBar`/`MaterialBanner`/`AlertDialog`. See `@references/rules/native-design.md`.
 
 ## Steps
 
-Read the design reference for the app's mode (`docs/specs/04-architect.md`) on demand if the fix touches UI: `design-system.md` / `layout.md` if `framework`; `@rules/native-design.md` / `layout.md` if `native` (no longer auto-imported).
+Read the design reference for the app's mode (`docs/specs/04-architect.md`) on demand if the fix touches UI: `design-system.md` / `layout.md` if `framework`; `@references/rules/native-design.md` / `layout.md` if `native` (no longer auto-imported).
 
 > **Legacy design system**: if the app is on design system v1.x or v2.0 (README reference — see `/flutter-load-project` step 5), fix within the app's own conventions; do not introduce v2.1 visuals into a v1.x or v2.0 app. The upgrade path for a v1.x app is `/flutter-migrate-design`, on request (none is provided for v2.0; framework mode only — native-mode apps are not concerned).
 
@@ -62,9 +62,9 @@ Read the design reference for the app's mode (`docs/specs/04-architect.md`) on d
 2. Classify with the tree above; read both the failing site and the declaration it depends on.
 3. **Ask: "knowing what I know now, what is the clean fix?"** Implement that, not the quickest patch. If the clean fix is larger than expected, say so before applying.
 4. Apply the minimum correct change. Respect the layers and the contract (`docs/specs/04-architect.md`).
-5. **Verify**: re-run `@rules/verification.md §A` for the affected area; confirm the targeted failure is gone and nothing else broke. Then apply `@rules/readme.md` — if the fix changed a README-documented aspect (DB schema/migration, dependency, structure), regenerate the README.
-6. **Changelog**: append a `### Fixed` entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`) — in English, one concise line, no version bump (the bump happens at `/flutter-release`). If the file is absent (legacy app), skip silently and suggest `/flutter-load-project` to initialize it. Skip for a non-code fix with no user-visible effect (e.g. a doc typo).
-7. If it took several attempts: produce the **cleanup report** (`@rules/architecture.md` — list every dead element added during failed attempts), then offer `Do you want to remember this point? /flutter-save-memory`.
+5. **Verify**: re-run `@references/rules/verification.md §A` for the affected area; confirm the targeted failure is gone and nothing else broke. Then apply `@references/rules/readme.md` — if the fix changed a README-documented aspect (DB schema/migration, dependency, structure), regenerate the README.
+6. **Changelog**: append a `### Fixed` entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`) — in English, one concise line, no version bump (the bump happens at `/flutter-release`). If the file is absent (legacy app), skip silently and suggest `/flutter-load-project` to initialize it. Skip for a non-code fix with no user-visible effect (e.g. a doc typo).
+7. If it took several attempts: produce the **cleanup report** (`@references/rules/architecture.md` — list every dead element added during failed attempts), then offer `Do you want to remember this point? /flutter-save-memory`.
 
 ## Anti-patterns — what NOT to do
 

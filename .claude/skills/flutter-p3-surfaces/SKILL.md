@@ -25,7 +25,7 @@ Define the concrete screen layout (navigation, content organization, forms, seco
 
 **Phase banner (show first)** — before anything else, output the phase banner as plain Markdown in the user's language, **never inside a code block or fenced block**. Three blocks, each on its own line: (1) H2 heading: Phase 3/5 — Surfaces; (2) progress line: Scoping ✓ · Features ✓ · ▶ Surfaces · Architecture · Development; (3) intent in italics: Map the validated features onto the layout. See `## PIPELINE` in `CLAUDE.md`.
 
-**Read `layout.md` first** (no longer auto-imported), plus the design reference for the chosen mode (`docs/specs/01-scoping.md`): `design-system.md` if `designSystem: framework`, `@rules/native-design.md` if `native`. The structural defaults are shared by both modes; in native mode the feedback surface is `SnackBar`/`MaterialBanner` (not the custom toast), so do not raise toast-specific customization.
+**Read `layout.md` first** (no longer auto-imported), plus the design reference for the chosen mode (`docs/specs/01-scoping.md`): `design-system.md` if `designSystem: framework`, `@references/rules/native-design.md` if `native`. The structural defaults are shared by both modes; in native mode the feedback surface is `SnackBar`/`MaterialBanner` (not the custom toast), so do not raise toast-specific customization.
 
 `layout.md` includes the **§12 composition pattern catalog** (M1 bottom NavigationBar — the default, M2 Navigation Drawer, M3 top TabBar, M4 NavigationRail). The catalog is **structural**: it applies in both design-system modes.
 

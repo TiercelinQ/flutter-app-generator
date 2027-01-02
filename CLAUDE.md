@@ -86,7 +86,7 @@ The generation pipeline writes a persisted spec file per phase into `docs/specs/
 
 `design-system.md` is the binding reference for every generated interface (skin: tokens, depth by stroke). `layout.md` is a **companion layout reference** (composition pattern catalog + proposed default + feedback spec) - the composition itself is co-defined with the user in Phase 3 and locked in `docs/specs/04-architect.md`. Both are **not** auto-imported (to keep the session context lean) - the UI skills (`/flutter-p3-surfaces`, `/flutter-p4-architect`, `/flutter-p5-development`, `/flutter-add-feature`, `/flutter-fix-issue`, `/flutter-refactor-code`, `/flutter-trace-feature`) read them on demand before producing or altering any UI.
 
-In `designSystem: native` mode (Phase 1), the binding visual reference is `rules/native-design.md` **instead of** `design-system.md` (and `rules/theme.md`); the structural **defaults** of `layout.md` are shared by both modes. The UI skills read the reference matching the mode recorded in `docs/specs/04-architect.md`.
+In `designSystem: native` mode (Phase 1), the binding visual reference is `references/rules/native-design.md` **instead of** `design-system.md` (and `references/rules/theme.md`); the structural **defaults** of `layout.md` are shared by both modes. The UI skills read the reference matching the mode recorded in `docs/specs/04-architect.md`.
 
 ---
 
@@ -98,7 +98,7 @@ In `designSystem: native` mode (Phase 1), the binding visual reference is `rules
 | Framework            | Flutter stable · Dart 3                                                                                                                                                                                                                                                   |
 | State / Controllers  | Riverpod 3 with code generation (`@riverpod` + `riverpod_generator` + `build_runner`)                                                                                                                                                                                     |
 | Architecture         | Strict layers - `data` (Models) · `application` (Controllers) · `presentation` (Views)                                                                                                                                                                                    |
-| Design system        | Chosen in Phase 1: `framework` (default — opinionated stroke-based skin, tokens, custom toasts/dialogs; `design-system.md` + `layout.md`) **or** `native` (Material 3 `ColorScheme.fromSeed`, native components, Material Icons; `rules/native-design.md`). Flutter-only option. |
+| Design system        | Chosen in Phase 1: `framework` (default — opinionated stroke-based skin, tokens, custom toasts/dialogs; `design-system.md` + `layout.md`) **or** `native` (Material 3 `ColorScheme.fromSeed`, native components, Material Icons; `references/rules/native-design.md`). Flutter-only option. |
 | Theme                | `framework`: centralized tokens `lib/presentation/theme/tokens.dart` + `app_theme.dart` (light/dark ThemeData). `native`: `app_theme.dart` with `ColorScheme.fromSeed` light/dark, `AppTokens` (spacing/sizes/durations) kept, colors via `Theme.of(context).colorScheme` |
 | SQLite database      | `sqflite` - raw SQL **always parameterized** (if selected in Phase 1)                                                                                                                                                                                                     |
 | Rich text editing    | `flutter_quill` - only if enabled in Phase 1                                                                                                                                                                                                                              |
@@ -106,28 +106,28 @@ In `designSystem: native` mode (Phase 1), the binding visual reference is `rules
 | Internationalization | FR/EN - FR default - `flutter_localizations` + `gen-l10n` (ARB)                                                                                                                                                                                                           |
 | Preferences          | `shared_preferences`                                                                                                                                                                                                                                                      |
 | Quality              | `flutter_lints` · clean analyzer · DartDoc on classes and public API                                                                                                                                                                                                      |
-| Deliverable          | On-device install, method chosen in Phase 1: USB direct by default (no signing); Debug APK file; Signed release APK (sideload) or Play Store AAB if selected — see `rules/config.md`                                                                                 |
+| Deliverable          | On-device install, method chosen in Phase 1: USB direct by default (no signing); Debug APK file; Signed release APK (sideload) or Play Store AAB if selected — see `references/rules/config.md`                                                                                 |
 
 ---
 
 ## ABSOLUTE RULES
 
-- Zero hardcoded visual value in widgets - every color, size, duration, text style lives in `tokens.dart` / `app_theme.dart`. _(native mode: colors come from `Theme.of(context).colorScheme`, spacing/sizes from `AppTokens`, no raw hex except `seedColor` — `rules/native-design.md`.)_
+- Zero hardcoded visual value in widgets - every color, size, duration, text style lives in `tokens.dart` / `app_theme.dart`. _(native mode: colors come from `Theme.of(context).colorScheme`, spacing/sizes from `AppTokens`, no raw hex except `seedColor` — `references/rules/native-design.md`.)_
 - Dark mode: two complete `ThemeData` (`AppTheme.light` / `AppTheme.dark`) - never a scattered `isDark` test in widgets, never a `Theme.of(context)` bypassed by a local constant. (framework: built from tokens; native: from `ColorScheme.fromSeed` per brightness.)
-- **The next two rules apply in `framework` mode only.** If `designSystem: native` (Phase 1), they are replaced by `rules/native-design.md` (native `SnackBar`/`MaterialBanner`/`AlertDialog`, Material default shapes/elevation):
+- **The next two rules apply in `framework` mode only.** If `designSystem: native` (Phase 1), they are replaced by `references/rules/native-design.md` (native `SnackBar`/`MaterialBanner`/`AlertDialog`, Material default shapes/elevation):
   - Zero native `SnackBar`, zero raw `AlertDialog`, zero inline banner for business errors - custom overlay toasts only (`layout.md §6`).
   - Depth by stroke: `borderRadius` only via `AppTokens.radius` (5, nested 3), `elevation: 0`, zero shadow, zero gradient - floating layers marked by `borderStrong` (`design-system.md §5`).
 - Every SQL query is prepared/parameterized (`whereArgs`, `?`) - zero value interpolation in SQL.
 - Zero `// TODO`, zero unjustified empty implementation, zero unjustified `dynamic`. Clean analyzer.
 - Strict layers: `presentation` never imports `data`; `data` never imports Flutter UI or Riverpod.
-- Security mandatory in every app: validated inputs, parameterized SQL only, secrets via `flutter_secure_storage` (never hardcoded), strict Android permissions - see `rules/security.md`
-- If tests enabled in Phase 1: test suite mandatory (`flutter_test` + `mocktail`) - see `rules/tests.md`
+- Security mandatory in every app: validated inputs, parameterized SQL only, secrets via `flutter_secure_storage` (never hardcoded), strict Android permissions - see `references/rules/security.md`
+- If tests enabled in Phase 1: test suite mandatory (`flutter_test` + `mocktail`) - see `references/rules/tests.md`
 - No library that was not validated in Phase 1.
-- At project finalization (last batch of Phase 5): generate a `CLAUDE.md` at the generated project root - origin (framework + version), business context, framework deviations - and seed `docs/release/CHANGELOG.md` (Keep a Changelog, English, initial `1.0.0`), and write the delivery baseline session `docs/sessions/SESSION_[app_name]_S0.md` (`/flutter-save-session` template, `N = 0`, overwritten if Phase 5 is replayed). See `/flutter-p5-development` and `rules/versioning.md`.
-- Maintenance changes (`add-feature`/`fix-issue`/`refactor-code`/`migrate-design`) append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md`; the version is bumped only by `/flutter-release`. Never bump the version silently. See `rules/versioning.md`.
+- At project finalization (last batch of Phase 5): generate a `CLAUDE.md` at the generated project root - origin (framework + version), business context, framework deviations - and seed `docs/release/CHANGELOG.md` (Keep a Changelog, English, initial `1.0.0`), and write the delivery baseline session `docs/sessions/SESSION_[app_name]_S0.md` (`/flutter-save-session` template, `N = 0`, overwritten if Phase 5 is replayed). See `/flutter-p5-development` and `references/rules/versioning.md`.
+- Maintenance changes (`add-feature`/`fix-issue`/`refactor-code`/`migrate-design`) append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md`; the version is bumped only by `/flutter-release`. Never bump the version silently. See `references/rules/versioning.md`.
 - After resolving an anomaly, offer: "Do you want to remember this point? `/flutter-save-memory`"
 - NEVER read and write the generator's own `.claude/settings.json` — ONLY read and write in `settings.local.json`. (The `.claude/settings.json` written into a delivered project in Phase 5 is a legitimate deliverable; this rule concerns this framework's own file, not the generated one.)
-  Per-domain rule detail (loaded on demand by the skills `/flutter-p4-architect`, `/flutter-p5-development`, and the maintenance skills - not auto-imported): `rules/architecture.md` · `rules/theme.md` · `rules/native-design.md` · `rules/errors.md` · `rules/config.md` · `rules/security.md` · `rules/tests.md` · `rules/versioning.md` · `rules/verification.md` · `rules/readme.md`
+  Per-domain rule detail (loaded on demand by the skills `/flutter-p4-architect`, `/flutter-p5-development`, and the maintenance skills - not auto-imported): `references/rules/architecture.md` · `references/rules/theme.md` · `references/rules/native-design.md` · `references/rules/errors.md` · `references/rules/config.md` · `references/rules/security.md` · `references/rules/tests.md` · `references/rules/versioning.md` · `references/rules/verification.md` · `references/rules/readme.md`
 
 ---
 
@@ -199,4 +199,4 @@ Canonical source of the calibration. Skills refer to it - do not duplicate this 
 | Small          | < 10  | ≤ 5      | 3                  | 4                    |
 | Medium / Large | ≥ 10  | > 5      | 4                  | 5                    |
 
-The extra batch corresponds to the test suite + dev dependencies (see `rules/tests.md`). Divergent criteria (e.g. < 10 files but > 5 features): the highest criterion wins → Medium/Large. Rich text editing and i18n add files and push the size up (no dedicated batch).
+The extra batch corresponds to the test suite + dev dependencies (see `references/rules/tests.md`). Divergent criteria (e.g. < 10 files but > 5 features): the highest criterion wins → Medium/Large. Rich text editing and i18n add files and push the size up (no dedicated batch).

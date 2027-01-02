@@ -29,7 +29,7 @@ Applied to 100% of generated applications. Any deviation requires the contract d
 
 - Database, preferences, and files live in the app's private sandbox (default paths) — never world-readable external storage without an explicit, validated feature + permission.
 - No application data committed (`.gitignore`: `*.db`, secrets, keystore).
-- Release signing keystore (only when a Signed release APK / Play Store AAB is chosen in Phase 1 — see `@rules/config.md §Installation methods`): local, gitignored (`android/key.properties`, `*.jks`).
+- Release signing keystore (only when a Signed release APK / Play Store AAB is chosen in Phase 1 — see `@references/rules/config.md §Installation methods`): local, gitignored (`android/key.properties`, `*.jks`).
 
 ## 6. WebView / external content (only if validated in Phase 1)
 
@@ -47,4 +47,4 @@ Applied to 100% of generated applications. Any deviation requires the contract d
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: no hardcoded secret in source/config/prefs; all SQL parameterized; secrets (if any) via `flutter_secure_storage`; Android permissions minimal; no cleartext traffic; app data in private sandbox.
+Detailed in `@references/rules/verification.md`. Key points: no hardcoded secret in source/config/prefs; all SQL parameterized; secrets (if any) via `flutter_secure_storage`; Android permissions minimal; no cleartext traffic; app data in private sandbox.

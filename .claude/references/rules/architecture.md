@@ -19,13 +19,13 @@
 
 ### Application — `lib/application/`
 - One file per entity: `[entity]_controller.dart` — `@riverpod` Notifier/AsyncNotifier (codegen).
-- Orchestrate: call the repositories, expose state (`AsyncValue<T>` for async), intercept business exceptions and trigger toasts (`@rules/errors.md`).
+- Orchestrate: call the repositories, expose state (`AsyncValue<T>` for async), intercept business exceptions and trigger toasts (`@references/rules/errors.md`).
 - **Forbidden**: importing widgets, `BuildContext`, direct SQLite access.
 
 ### Presentation — `lib/presentation/`
 - `screens/`: one screen per destination + `app_shell.dart`. `ConsumerWidget`/`ConsumerStatefulWidget`.
 - `widgets/`: reusable components (AppButton, AppDialog, ToastOverlay, list items…).
-- `theme/`: `tokens.dart` + `app_theme.dart` — see `@rules/theme.md`.
+- `theme/`: `tokens.dart` + `app_theme.dart` — see `@references/rules/theme.md`.
 - Consume only providers (`ref.watch`/`ref.read`) — **never the repositories directly**.
 - No business logic. No business error handling (toasts driven by `application`).
 
@@ -54,7 +54,7 @@ my_app/
 ├── pubspec.yaml
 ├── analysis_options.yaml          # flutter_lints + strict rules
 ├── l10n.yaml                      # if i18n enabled
-├── .gitignore                     # flutter create's own + appended socle/secrets (delivered last batch) — @rules/config.md
+├── .gitignore                     # flutter create's own + appended socle/secrets (delivered last batch) — @references/rules/config.md
 ├── README.md
 ├── docs/
 │   └── specs/                     # generation specs (user's language): 01-scoping … 04-architect
@@ -99,9 +99,9 @@ my_app/
             └── [entity]_…​.dart
 ```
 
-(+ `l10n.yaml` + `lib/l10n/app_fr.arb`, `app_en.arb` if i18n — see `@rules/config.md`. If i18n disabled: `core/strings.dart` instead of the ARB files.)
+(+ `l10n.yaml` + `lib/l10n/app_fr.arb`, `app_en.arb` if i18n — see `@references/rules/config.md`. If i18n disabled: `core/strings.dart` instead of the ARB files.)
 
-> **Native design system (`designSystem: native`) — tree deltas** (`@rules/native-design.md §7`): remove `application/theme_controller.dart`'s sibling `application/toast_controller.dart`, and `presentation/theme/app_text_theme.dart`, `button_styles.dart`, `presentation/widgets/toast_host.dart`, `toast_overlay.dart`, `toast_card.dart`, `app_dialog.dart`, `app_button.dart`, `app_panel.dart` (native `SnackBar`/`MaterialBanner`/`AlertDialog` and native buttons replace them). Add `presentation/messenger.dart` (global `ScaffoldMessengerKey` + helpers). `presentation/theme/tokens.dart` keeps `AppTokens` + a single `seedColor`; `app_theme.dart` builds `ColorScheme.fromSeed` light/dark with no `AppColors` extension. The rest of the tree is unchanged.
+> **Native design system (`designSystem: native`) — tree deltas** (`@references/rules/native-design.md §7`): remove `application/theme_controller.dart`'s sibling `application/toast_controller.dart`, and `presentation/theme/app_text_theme.dart`, `button_styles.dart`, `presentation/widgets/toast_host.dart`, `toast_overlay.dart`, `toast_card.dart`, `app_dialog.dart`, `app_button.dart`, `app_panel.dart` (native `SnackBar`/`MaterialBanner`/`AlertDialog` and native buttons replace them). Add `presentation/messenger.dart` (global `ScaffoldMessengerKey` + helpers). `presentation/theme/tokens.dart` keeps `AppTokens` + a single `seedColor`; `app_theme.dart` builds `ColorScheme.fromSeed` light/dark with no `AppColors` extension. The rest of the tree is unchanged.
 
 ## Batch delivery
 
@@ -124,16 +124,16 @@ my_app/
 | 3     | `presentation/` (theme, screens, widgets)                                                |
 | 4     | `main.dart` + `pubspec.yaml` + `analysis_options.yaml` + `.gitignore` (appended to flutter create's) + README + instructions |
 
-> **Order: `application` before `presentation`.** `presentation` imports the `application` providers (`ref.watch(xxxControllerProvider)`, see the unidirectional imports above), so shipping `presentation` first would leave batch 2 referencing providers that do not exist yet and `flutter analyze` would fail — same reasoning as the l10n-in-batch-1 note. Each batch must stay analyzer-clean (`@rules/verification.md §A`).
+> **Order: `application` before `presentation`.** `presentation` imports the `application` providers (`ref.watch(xxxControllerProvider)`, see the unidirectional imports above), so shipping `presentation` first would leave batch 2 referencing providers that do not exist yet and `flutter analyze` would fail — same reasoning as the l10n-in-batch-1 note. Each batch must stay analyzer-clean (`@references/rules/verification.md §A`).
 
 ### Tests batch (only if Phase 1 tests = Yes)
-Add a final dedicated batch — `test/` (mirroring `lib/`) + the `mocktail` (and `sqflite_common_ffi` if DB) dev dependencies in `pubspec.yaml`. → Small 4 batches / Medium-Large 5 batches. Patterns and coverage: `@rules/tests.md`.
+Add a final dedicated batch — `test/` (mirroring `lib/`) + the `mocktail` (and `sqflite_common_ffi` if DB) dev dependencies in `pubspec.yaml`. → Small 4 batches / Medium-Large 5 batches. Patterns and coverage: `@references/rules/tests.md`.
 
 ### Delivery format
 - Announcement: `Batch N/[total] — [content]`
 - Files written directly to disk, complete and self-contained blocks (except `.g.dart` — generated by build_runner).
 - Automatic chaining between batches without confirmation.
-- Last batch: instructions (`flutter pub get`, `dart run build_runner build --delete-conflicting-outputs`, then the install method chosen in Phase 1 — USB direct by default, release build + keystore only if a Signed release APK / Play Store AAB was selected; see `@rules/config.md §Installation methods`) + `.gitignore` **appended** to the one `flutter create` generated (`@rules/config.md §.gitignore`) + `README.md` at the root.
+- Last batch: instructions (`flutter pub get`, `dart run build_runner build --delete-conflicting-outputs`, then the install method chosen in Phase 1 — USB direct by default, release build + keystore only if a Signed release APK / Play Store AAB was selected; see `@references/rules/config.md §Installation methods`) + `.gitignore` **appended** to the one `flutter create` generated (`@references/rules/config.md §.gitignore`) + `README.md` at the root.
 
 ## Anti-patterns — what NOT to do (layers)
 
@@ -184,4 +184,4 @@ Total deletion across all files: code, imports, providers, models, SQL columns (
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: layer responsibilities respected (zero UI in `data`/`application`, zero data access in `presentation`); unidirectional imports (`presentation → application → data`, `core/` importable by all); every provider referenced exists and `@riverpod` codegen is consistent with the usages (no manual provider); SQLite schema ↔ `fromMap`/`toMap` ↔ repositories aligned; architectural contract (`docs/specs/04-architect.md`) respected. Run silently every batch; cross-file checks on the last batch.
+Detailed in `@references/rules/verification.md`. Key points: layer responsibilities respected (zero UI in `data`/`application`, zero data access in `presentation`); unidirectional imports (`presentation → application → data`, `core/` importable by all); every provider referenced exists and `@riverpod` codegen is consistent with the usages (no manual provider); SQLite schema ↔ `fromMap`/`toMap` ↔ repositories aligned; architectural contract (`docs/specs/04-architect.md`) respected. Run silently every batch; cross-file checks on the last batch.

@@ -16,7 +16,7 @@ claude-flutter-framework/
 └── .claude/
     ├── design-system.md      # Référence visuelle contraignante (tokens Dart) - mode framework
     ├── layout.md             # Cadre layout d'accompagnement - catalogue de patterns + composition par défaut + spec toasts
-    ├── rules/
+    ├── references/rules/
     │   ├── architecture.md   # Couches data / application / presentation, livraison par lots
     │   ├── theme.md          # tokens.dart + app_theme.dart, ThemeExtension, mode sombre (mode framework)
     │   ├── native-design.md  # Profil Material 3 natif (si design system natif choisi en phase 1)
@@ -50,7 +50,7 @@ claude-flutter-framework/
     └── settings.local.json   # Overrides locaux (non versionné)
 ```
 
-> Source de vérité **unique** : un seul `design-system.md` et un seul `layout.md`, sous `.claude/` (lus à la demande par les skills UI, non auto-importés). `design-system.md` vaut pour le mode framework ; en mode natif, la référence visuelle contraignante est `rules/native-design.md`. Les défauts structurels de `layout.md` valent pour les deux modes ; la composition est un défaut modifiable, co-défini en Phase 3.
+> Source de vérité **unique** : un seul `design-system.md` et un seul `layout.md`, sous `.claude/` (lus à la demande par les skills UI, non auto-importés). `design-system.md` vaut pour le mode framework ; en mode natif, la référence visuelle contraignante est `references/rules/native-design.md`. Les défauts structurels de `layout.md` valent pour les deux modes ; la composition est un défaut modifiable, co-défini en Phase 3.
 
 > Dossiers locaux **non versionnés** (gitignorés) : `tasks/` (plan de travail - `todo.md`, `lessons.md`) et `incidents-reports/`, dossier **optionnel** pour tes propres notes d'incidents/anomalies pendant la maintenance. Rien ne l'alimente automatiquement (aucun skill n'y écrit) ; c'est un espace de notes personnel. Supprime l'entrée du `.gitignore` si tu ne t'en sers pas.
 
@@ -64,7 +64,7 @@ claude-flutter-framework/
 | **Specs persistées**           | Phases 1→4 écrivent `docs/specs/01-scoping.md` … `04-architect.md` (dans la langue de l'utilisateur).                                                                                                    |
 | **Contrat = source de vérité** | `docs/specs/04-architect.md` relu par `/flutter-load-project`, `/flutter-show-contract`, `/flutter-add-feature`, `/flutter-refactor-code`.                                                               |
 | **Skills de maintenance**      | `flutter-trace-feature`, `flutter-add-feature`, `flutter-fix-issue`, `flutter-refactor-code`, `flutter-migrate-design`, `flutter-release`, `flutter-run-tests` avec arbres de décision et anti-patterns. |
-| **Vérification exécutable**    | `rules/verification.md` : analyze, custom_lint, build_runner, tests - échec bloquant.                                                                                                                    |
+| **Vérification exécutable**    | `references/rules/verification.md` : analyze, custom_lint, build_runner, tests - échec bloquant.                                                                                                                    |
 | **Mémoire native**             | `/flutter-save-memory` écrit dans la mémoire native Claude Code + `MEMORY.md`.                                                                                                                           |
 
 ---
@@ -102,7 +102,7 @@ flutter --version     # Flutter stable · Dart 3 (pour générer/exécuter les a
 9 questions : objectif · base de données (SQLite sqflite / JSON local / aucune) · édition de texte riche (flutter_quill) · i18n FR/EN · orientation (portrait / portrait+paysage) · **design system** (framework par défaut / Material 3 natif) · icône PNG 1024×1024 · tests (flutter_test + mocktail) · méthode d'installation (USB direct / APK debug / APK release signé / AAB Play Store). Puis les couleurs, branchées sur le design system :
 
 - **Framework** : choix de la **palette** - un accent obligatoire + jusqu'à 4 rôles optionnels (fond principal, fond secondaire, texte, détails) en override. Tout le reste est dérivé de l'accent : neutres teintés (les deux thèmes), stops d'accent, couleurs sémantiques harmonisées vers l'accent (info = accent). Palette « Steel Blue » par défaut + 5 palettes nommées (Teal, Forest, Slate, Amber, Ruby) + palette personnalisée ; contrôle de contraste WCAG AA (averti), y compris sur les paires sémantiques dérivées.
-- **Natif** : une **seed** unique (presets + hex personnalisé) → `ColorScheme.fromSeed` génère les schémas clair + sombre. Pas de palette du mode framework, pas de dynamic color ; contraste garanti par Material 3. Profil : `rules/native-design.md`.
+- **Natif** : une **seed** unique (presets + hex personnalisé) → `ColorScheme.fromSeed` génère les schémas clair + sombre. Pas de palette du mode framework, pas de dynamic color ; contraste garanti par Material 3. Profil : `references/rules/native-design.md`.
 
 Calibrage annoncé.
 
@@ -168,7 +168,7 @@ Claude lit `docs/specs/04-architect.md` (priorité), sinon le README, sinon le c
 
 ## Vérification exécutable
 
-`rules/verification.md` est la source unique. Commandes (échec bloquant quand l'environnement le permet) :
+`references/rules/verification.md` est la source unique. Commandes (échec bloquant quand l'environnement le permet) :
 
 ```bash
 flutter pub get
@@ -185,13 +185,13 @@ flutter build apk --debug    # smoke de compilation (debug) ; --release / appbun
 
 ## Architecture en couches
 
-`rules/architecture.md` impose des imports unidirectionnels stricts : `presentation` (`ref.watch`/`ref.read`) → `application` (Notifiers Riverpod) → `data` (repositories → SQLite). `data` n'importe jamais Flutter UI ni Riverpod ; `presentation` n'accède jamais aux repositories directement. Riverpod 3 avec génération de code (`@riverpod` + build_runner). `/flutter-fix-issue`, `/flutter-add-feature` et `/flutter-refactor-code` y renvoient.
+`references/rules/architecture.md` impose des imports unidirectionnels stricts : `presentation` (`ref.watch`/`ref.read`) → `application` (Notifiers Riverpod) → `data` (repositories → SQLite). `data` n'importe jamais Flutter UI ni Riverpod ; `presentation` n'accède jamais aux repositories directement. Riverpod 3 avec génération de code (`@riverpod` + build_runner). `/flutter-fix-issue`, `/flutter-add-feature` et `/flutter-refactor-code` y renvoient.
 
 ---
 
 ## Sécurité
 
-`rules/security.md` est non négociable et appliqué à 100% : entrées validées dans la couche `data` ; SQL 100% paramétré (`?` + `whereArgs`) ; secrets uniquement dans `flutter_secure_storage` (Android Keystore, jamais en prefs/DB) ; permissions Android minimales ; pas de trafic en clair ; données de l'app dans le bac à sable privé. `/flutter-fix-issue` et `/flutter-add-feature` y renvoient.
+`references/rules/security.md` est non négociable et appliqué à 100% : entrées validées dans la couche `data` ; SQL 100% paramétré (`?` + `whereArgs`) ; secrets uniquement dans `flutter_secure_storage` (Android Keystore, jamais en prefs/DB) ; permissions Android minimales ; pas de trafic en clair ; données de l'app dans le bac à sable privé. `/flutter-fix-issue` et `/flutter-add-feature` y renvoient.
 
 ---
 
@@ -255,13 +255,13 @@ mon_app/
 
 ### Versioning & changelog
 
-Chaque app générée porte une version SemVer et un changelog `docs/release/CHANGELOG.md` (format Keep a Changelog, rédigé en anglais). Les skills de maintenance (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulent leurs entrées sous `## [Unreleased]` ; `/flutter-release` les fige en un bloc de version daté et incrémente la source de version (`pubspec.yaml` `version: x.y.z+N`, où le build number Android `N` est incrémenté à chaque bump, miroir `lib/core/config.dart`). La version n'est jamais incrémentée en silence. Voir `rules/versioning.md`.
+Chaque app générée porte une version SemVer et un changelog `docs/release/CHANGELOG.md` (format Keep a Changelog, rédigé en anglais). Les skills de maintenance (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulent leurs entrées sous `## [Unreleased]` ; `/flutter-release` les fige en un bloc de version daté et incrémente la source de version (`pubspec.yaml` `version: x.y.z+N`, où le build number Android `N` est incrémenté à chaque bump, miroir `lib/core/config.dart`). La version n'est jamais incrémentée en silence. Voir `references/rules/versioning.md`.
 
 ---
 
 ## Points de vigilance
 
-- Le design system est choisi en phase 1 : **framework** (`design-system.md` + `layout.md`) ou **natif** Material 3 (`rules/native-design.md`). Option Flutter only.
+- Le design system est choisi en phase 1 : **framework** (`design-system.md` + `layout.md`) ou **natif** Material 3 (`references/rules/native-design.md`). Option Flutter only.
 - `.claude/design-system.md` et `.claude/layout.md` sont la **source de vérité** du mode framework - ne pas les dupliquer. La composition portée par `layout.md` est un défaut modifiable (retenue validée en Phase 3) ; le skin de `design-system.md` reste contraignant.
 - Zéro valeur visuelle en dur dans les widgets - mode framework : tout dans `tokens.dart` / `app_theme.dart` ; mode natif : couleurs via `Theme.of(context).colorScheme`, dimensions via `AppTokens`.
 - Couches strictes : `presentation` n'importe jamais `data` ; `data` n'importe jamais Flutter UI ni Riverpod.
@@ -269,4 +269,4 @@ Chaque app générée porte une version SemVer et un changelog `docs/release/CHA
 - Les fichiers `.g.dart` ne sont jamais livrés - générés par `dart run build_runner build`.
 - Le contrat (`docs/specs/04-architect.md`) est verrouillé. Tout changement structurel passe par `/flutter-add-feature` (diff de contrat validé avant écriture) ou le protocole de déclaration d'écart.
 - `/flutter-load-project`, `/flutter-generate-readme`, `/flutter-add-feature`, `/flutter-trace-feature`, `/flutter-fix-issue`, `/flutter-refactor-code`, `/flutter-migrate-design`, `/flutter-release`, `/flutter-run-tests` s'invoquent depuis la racine du projet cible.
-- Livrable : installation sur le téléphone, méthode choisie en phase 1 - USB direct par défaut (`flutter run` / `flutter install`, sans signature ni "sources inconnues") ; fichier APK debug ; APK release signé (sideload) ou AAB Play Store si sélectionné. Signature/keystore opt-in (livrés seulement pour release/AAB). Détail : `rules/config.md §Installation methods`.
+- Livrable : installation sur le téléphone, méthode choisie en phase 1 - USB direct par défaut (`flutter run` / `flutter install`, sans signature ni "sources inconnues") ; fichier APK debug ; APK release signé (sideload) ou AAB Play Store si sélectionné. Signature/keystore opt-in (livrés seulement pour release/AAB). Détail : `references/rules/config.md §Installation methods`.
