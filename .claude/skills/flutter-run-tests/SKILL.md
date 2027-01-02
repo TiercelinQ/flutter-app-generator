@@ -25,7 +25,8 @@ A short report in the user's language stating what passed, with command output a
 
 ## Steps
 
-1. **Apply `@references/rules/verification.md §A`** in order:
+1. **Apply `@references/rules/verification.md §A`** in order. Run it with `node "${CLAUDE_SKILL_DIR}/../../scripts/run-verification.mjs" <project-root>` (add `--release` for a signed release APK or `--appbundle` for a Play Store AAB, only if that installation method was chosen; the first Android build is long, so give it a timeout of 10 minutes or run it in the background): it runs the commands below, stops at the first failure and prints a command / status / duration table, then the first error lines of the failing command (exit 0 all green, 1 a command failed). If Node is not available or the script exits 4, run the commands by hand:
+
    ```
    flutter pub get
    dart run build_runner build --delete-conflicting-outputs
@@ -40,7 +41,7 @@ A short report in the user's language stating what passed, with command output a
 
 ## Test creation policy
 
-- Tests are opt-in at Phase 1. If enabled, the suite (`flutter_test` + `mocktail`) was delivered in its dedicated batch — run it (`flutter test`).
+- Tests are opt-in at Phase 1. If enabled, the suite (`flutter_test` + `mocktail`) was delivered by the tests sub-task of each feature task of the creation plan - run it (`flutter test`).
 - **Do not create a test suite if the project has none** (Phase 1 tests = No). Run only what exists under `test/`.
 - If the user **explicitly asks** to add tests later: follow `@references/rules/tests.md` (`flutter_test` + `mocktail`, `ProviderContainer` overrides, widget smoke, in-memory/temp DB). Confirm scope, then add `mocktail` to `dev_dependencies`.
 

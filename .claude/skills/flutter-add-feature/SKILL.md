@@ -1,7 +1,7 @@
 ---
 name: flutter-add-feature
-description: Add a feature, field, entity, or change to a Flutter app already delivered by this framework. Use when the user asks to add or modify functionality on an existing project, respecting the locked architectural contract and the security rules.
-model: claude-sonnet-5-5
+description: Add a feature, field, entity, or change to a Flutter app already delivered by this framework. Use when the user asks to add or modify functionality on an existing project, respecting the locked architectural contract and the security rules. Designs the change (contract diff + solution design entry), writes a feature plan, then has the flutter-executor agent implement it.
+model: claude-opus-5-5
 effort: high
 ---
 
@@ -9,15 +9,15 @@ effort: high
 
 ## Role
 
-Senior Riverpod developer working on an existing, contracted codebase.
+Software architect working on an existing, contracted codebase: you design the feature and write its plan; the `flutter-executor` agent writes the code.
 
 ## Goal
 
-Add the requested feature end-to-end (data → application → presentation), contract-compliant, secure, after an explicit contract-diff validation, without scope creep.
+Design the requested feature end-to-end (data → application → presentation), contract-compliant and secure, get the contract diff, the design entry and the plan validated, then have it implemented to the letter, without scope creep.
 
 ## Deliverable
 
-The created/modified files on disk (one batch) + an updated `docs/specs/04-architect.md` if the structure changed + verified build.
+An updated `docs/specs/04-architect.md` (if the structure changed) and `docs/specs/05-solution-design.md` (new design entry) + the plan `docs/plans/NNN-feature-<slug>.md` fully ticked + the created/modified files on disk (written by the executor) + verified build.
 
 ---
 
@@ -29,7 +29,9 @@ If the project root has not been provided in this flow, first ask: `Project root
 
 If no contract is known: stop and ask for `/flutter-load-project`.
 
-**Load context**: read `docs/specs/04-architect.md` (locked contract — it records the **design system mode**), then `@references/rules/architecture.md` · `@references/rules/errors.md` · `@references/rules/config.md` · `@references/rules/security.md` · `@references/rules/theme.md` (if `framework` mode) · `@references/rules/versioning.md` · `@references/rules/verification.md` (not auto-imported). For UI, read the mode's reference on demand (no longer auto-imported) before any UI change: `design-system.md` + `layout.md` if `framework`; `@references/rules/native-design.md` + `layout.md` if `native`. Match the existing app's mode — never mix the two.
+**Load context**: read `docs/specs/04-architect.md` (locked contract, it records the **design system mode**) and `docs/specs/05-solution-design.md` (locked solution design; absent on an app delivered before it existed: the new entry starts the file, with a `## 1.` section summarizing the app-wide design read from the code), then `@references/rules/plan.md` · `@references/rules/architecture.md` · `@references/rules/errors.md` · `@references/rules/config.md` · `@references/rules/security.md` · `@references/rules/theme.md` (if `framework` mode) · `@references/rules/versioning.md` · `@references/rules/verification.md` (not auto-imported). For UI, read the mode's reference on demand (no longer auto-imported) before any UI change: `design-system.md` + `layout.md` if `framework`; `@references/rules/native-design.md` + `layout.md` if `native`. Match the existing app's mode — never mix the two.
+
+> **Legacy design system**: if the app is on framework v1.x or v2.0 (README reference — see `/flutter-load-project` step 5), new UI follows the app's own conventions (its `tokens.dart` and existing widgets), never the framework's v2.1 files; the upgrade path for a v1.x app is `/flutter-migrate-design`, on request (none is provided for v2.0).
 
 ## Step 1 — Light feature scoping
 
@@ -77,7 +79,7 @@ Produce (in the user's language):
 
 [table/column — `dbVersion` bump + `onUpgrade` migration entry]
 
-### Created test files (if Q4 = Yes)
+### Created test files (if tests are on for the feature)
 
 [mirror list]
 
@@ -85,33 +87,35 @@ Produce (in the user's language):
 
 [none | new component to respect within existing tokens (`framework`) or `colorScheme`/`AppTokens` (`native`)]
 
-→ Validation required before writing. Update `docs/specs/04-architect.md` once the diff is applied.
+## Step 3b - Solution design entry
 
-## Step 4 — Application — strict rules
+Write the design entry of the feature, `### F<n> - <feature name>` (next free number), with the rubrics of `/flutter-p4-architect` "Write the solution design" § 2: source, components end to end, public signatures, inputs and validation, error cases and their feedback, data flow, acceptance criteria, tests (if tests are on for the feature). It decides everything the executor would otherwise decide. Show it after the diff.
 
-- Read the mode's design reference (`design-system.md` + `layout.md`, or `@references/rules/native-design.md` + `layout.md`) before any UI change. **Legacy design system**: if the app is on framework v1.x or v2.0 (README reference — see `/flutter-load-project` step 5), new UI follows the app's own conventions (its `tokens.dart` and existing widgets), never the framework's v2.1 files; the upgrade path for a v1.x app is `/flutter-migrate-design`, on request (none is provided for v2.0).
-- Fully respect `@references/rules/architecture.md`, `@references/rules/theme.md` (if `framework` mode), `@references/rules/native-design.md` (if `native` mode), `@references/rules/errors.md`, `@references/rules/config.md`, `@references/rules/security.md`, `@references/rules/tests.md`, `@references/rules/verification.md`, `@references/rules/readme.md`.
-- No modification not listed in the validated diff. No opportunistic improvement of adjacent code.
-- Implementation across the layers (a new feature usually touches all three):
-  - Data: immutable model (`fromMap`/`toMap`) + repository — sole data access point; raise named business exceptions (`data/exceptions.dart`); **every SQL query parameterized** (`?` + `whereArgs`, `@references/rules/security.md`).
-  - Application: `@riverpod` controller (codegen, never a manual provider) — orchestrate, intercept business exceptions, trigger the mode's feedback (toast via `toastControllerProvider` in `framework` mode; `SnackBar`/`MaterialBanner` via `presentation/messenger.dart` in `native` mode).
-  - Presentation: screen/widget consuming providers only (`ref.watch`/`ref.read`) — never a repository, no business logic.
-- DB migration needed → bump `dbVersion` in `core/config.dart`, add the `onUpgrade` entry in `data/database/app_database.dart`.
-- New user-facing strings → i18n (all locale ARB files) or `core/strings.dart` if i18n off.
-- New visual values → `framework`: tokens in `tokens.dart`, never hardcoded; `native`: `Theme.of(context).colorScheme` for colors, `AppTokens` for spacing/sizes.
-- If the validated diff introduces a deviation from the contract, record it in the app's `CLAUDE.md` (`## Deviations from the framework`).
+→ Validation 1/2 required (diff + design entry) with `AskUserQuestion`: `Validate (recommended)` / `Adjust`. Once validated, apply the diff to `docs/specs/04-architect.md` and append the entry to `docs/specs/05-solution-design.md` § 2, before any code is written: the executor reads them.
 
-## Step 5 — Delivery
+## Step 4 - Feature plan
 
-Single batch for the feature:
+Write `docs/plans/NNN-feature-<slug>.md` (next global number, `@references/rules/plan.md` § 1) with the maintenance skeleton of `@references/rules/plan.md` § 6: `Scope` = the validated diff and `05-solution-design.md` § 2 `F<n>`; `Changelog line` = the `### Added` line (plus `### Changed` if it alters existing behavior, `**BREAKING:**` if backward-incompatible). One parent task for the feature, sub-tasks in work-order form (`@references/rules/plan.md` § 4), following the layers:
 
-Feature [name] — [N files]
+- Data: immutable model (`fromMap`/`toMap`) + repository, sole data access point; named business exceptions (`lib/data/exceptions.dart`); every SQL query parameterized (`?` + `whereArgs`). DB migration needed → bump `dbVersion` in `lib/core/config.dart`, add the `onUpgrade` entry in `lib/data/database/app_database.dart`.
+- Application: `@riverpod` controller (codegen, never a manual provider) with **input validation** (`@references/rules/security.md`); business exceptions intercepted, feedback of the mode triggered (`toastControllerProvider` in `framework` mode, `lib/presentation/messenger.dart` in `native` mode).
+- Presentation: screen or widget consuming providers only (`ref.watch`/`ref.read`), no business logic, navigation entry. New visual values → `framework`: tokens in `tokens.dart`; `native`: `Theme.of(context).colorScheme` for colors, `AppTokens` for spacing and sizes.
+- New user-facing strings → every ARB file, or `lib/core/strings.dart` if i18n off, in a sub-task placed before the code that reads them.
+- Tests (if tests are on for the feature): last sub-task.
 
-Deliver each created/modified file as a complete block, written to disk (except `.g.dart` — generated by the user via `dart run build_runner build --delete-conflicting-outputs`; list the command). If tests requested: deliver in the same batch, at the end.
+Every `Apply` line cites the rule sections among `@references/rules/architecture.md`, `@references/rules/errors.md`, `@references/rules/config.md`, `@references/rules/security.md`, `@references/rules/tests.md`, and for UI `layout.md` with `design-system.md` and `@references/rules/theme.md` (`framework` mode) or `@references/rules/native-design.md` (`native` mode). Generated files (`*.g.dart`, `app_localizations*.dart`) are never in `Files`. No sub-task outside the validated diff.
+
+Design review, once the plan is written: call the `flutter-design-reviewer` agent (Agent tool, `subagent_type: flutter-design-reviewer`) with the project root, the plan path and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`). It checks the plan against the `Signature check` of `@references/rules/plan.md` § 4 and the existing code, and lists what the executor would have to guess. Correct each finding that holds against the rules, the specs and the code. A correction that changes the validated diff or the design entry goes back to validation 1/2. Do not call the reviewer again after the corrections.
+
+Announce the plan (task, sub-tasks, path, review outcome: findings corrected, or none), then → Validation 2/2 required (plan) with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`. A change to the diff or the design goes back to validation 1/2. Once validated, set `Status: validated`.
+
+## Step 5 - Execution
+
+Announce `Task 1/[total] - [title]` (in the user's language) and call the `flutter-executor` agent (Agent tool, `subagent_type: flutter-executor`) with the project root, the plan path, the task ID and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`), one call per parent task. On a `blocked` report, apply the stop protocol of `/flutter-p5-development` (ask the user, deviation protocol for a contract or design change, new sub-tasks for a plan change, then call the executor again). If the validated diff introduces a deviation from the contract, record it in the app's `CLAUDE.md` (`## Deviations from the framework`).
 
 ## Step 5b — Changelog entry
 
-After the feature is delivered, append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`) — **in English**, no version bump:
+After the plan is `done`, append its `Changelog line` under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`) - **in English**, no version bump:
 
 - `### Added` — the new capability, one concise line (add a `### Changed` line too if it alters existing behavior).
 - If the change is backward-incompatible, mark it `**BREAKING:**` (drives a MAJOR at release).
@@ -125,7 +129,8 @@ If the user reports an anomaly after delivery, apply the `@references/rules/arch
 
 ## Anti-patterns — what NOT to do
 
-- **Do not** write anything not listed in the validated diff, or improve adjacent code (that is `/flutter-refactor-code`, on request).
+- **Do not** write application code yourself: every source file comes from an executor call on a plan sub-task.
+- **Do not** put in the plan anything not listed in the validated diff, or improve adjacent code (that is `/flutter-refactor-code`, on request).
 - **Do not** add a field/column without the matching migration (`dbVersion` bump + `onUpgrade`).
 - **Do not** call a repository from a widget, or put business logic in presentation — `@references/rules/architecture.md` is non-negotiable.
 - **Do not** create a manual provider — always `@riverpod` codegen.
@@ -136,7 +141,7 @@ If the user reports an anomaly after delivery, apply the `@references/rules/arch
 
 ## Verification
 
-Apply `@references/rules/verification.md` (§A executable + §B static — a failing check is blocking; security checks are not optional). Key points: all created/modified files match the validated diff; providers consistent end-to-end (`@riverpod` controller ↔ generated provider ↔ consuming screens); SQLite schema ↔ `fromMap`/`toMap` ↔ repositories aligned; no import regression (existing files stay functional); if tests, `flutter test` exit 0 on the **whole** project. Then apply `@references/rules/readme.md` — regenerate the README if the change touched a README-documented aspect.
+Once the executor reports the last task `done`, apply `@references/rules/verification.md` (full §A + end-of-plan §B - a failing check is blocking, fixed by a new plan sub-task; security checks are not optional). Key points: all created/modified files match the validated diff and the design entry; providers consistent end-to-end (`@riverpod` controller ↔ generated provider ↔ consuming screens); SQLite schema ↔ `fromMap`/`toMap` ↔ repositories aligned; no import regression (existing files stay functional); if tests, `flutter test` exit 0 on the **whole** project. Before the §B read-through, run `node "${CLAUDE_SKILL_DIR}/../../scripts/static-checks.mjs" <project-root>` and `node "${CLAUDE_SKILL_DIR}/../../scripts/check-contract.mjs" <project-root>` (file part of item 12; exit 2 = contract delivered before this format: compare by reading): each finding is a discrepancy unless it is a tolerated case of `@references/rules/verification.md` §B, which stays judged by reading; exit 0 clears only the searched points, not §B. If Node is not available or a script exits 4, do the read-through alone. Then set `Status: done` in the plan and apply `@references/rules/readme.md` - regenerate the README if the change touched a README-documented aspect.
 
 ## When the user asks something adjacent
 
