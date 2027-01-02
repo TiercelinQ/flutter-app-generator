@@ -67,7 +67,7 @@ Error escalation `data → application → presentation` is **unchanged** (`@ref
 
 In native mode the generated tree changes only in `presentation/` + `application/`:
 
-- **Removed**: `presentation/widgets/toast_overlay.dart`, `presentation/widgets/app_dialog.dart`, `presentation/widgets/app_button.dart`, `application/toast_controller.dart`.
+- **Removed**: `application/toast_controller.dart`, `presentation/theme/app_text_theme.dart`, `presentation/theme/button_styles.dart`, and in `presentation/widgets/`: `toast_host.dart`, `toast_overlay.dart`, `toast_card.dart`, `app_dialog.dart`, `app_button.dart`, `app_panel.dart`.
 - **Added**: `presentation/messenger.dart` (global `ScaffoldMessengerKey` + helpers).
 - `presentation/theme/tokens.dart`: `AppTokens` + `seedColor` only. `app_theme.dart`: `fromSeed` light/dark, no `AppColors` extension.
 - Everything else (`core/`, `data/`, other `application/` controllers, screens) is identical.
