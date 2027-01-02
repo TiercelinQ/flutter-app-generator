@@ -1,7 +1,7 @@
 ---
 name: flutter-p4-architect
 description: Phase 4 of the Flutter/Android app generation cycle - complete architectural contract (tree, role of each file, providers, SQLite schema, theme mapping), complete solution design (app-wide design and one design entry per feature), both locked after validation, then the creation plan derived from them and validated before Phase 5.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: flutter-add-feature
 description: Add a feature, field, entity, or change to a Flutter app already delivered by this framework. Use when the user asks to add or modify functionality on an existing project, respecting the locked architectural contract and the security rules. Designs the change (contract diff + solution design entry), writes a feature plan, then has the flutter-executor agent implement it.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 
