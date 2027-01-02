@@ -125,7 +125,7 @@ Once the executor reports the last task `done`:
 
   The allow list holds the verification chain only (`@references/rules/verification.md §A`): running or installing the app, adding a package, a release build and `keytool` ask for confirmation, keep it so. The signing files are denied because `android/key.properties` holds the keystore passwords in clear text.
 
-  **Doc-only turns (optional, on request)**: `flutter analyze` takes several seconds, so `--stop-guard` also writes `tool/stop_analyze.dart` and points the hook at `dart run tool/stop_analyze.dart`. The guard analyzes only when `git status --porcelain` lists a `.dart` path, and always analyzes when git is unavailable.
+  **Doc-only turns (optional, on request)**: `flutter analyze` takes several seconds, so `--stop-guard` also writes `tool/stop_analyze.dart` and points the hook at `dart run tool/stop_analyze.dart`. The guard analyzes only when `git status --porcelain --untracked-files=all` lists a `.dart` path, and always analyzes when git is unavailable.
 
   **Deny anchoring (deliberate):** no deny pattern may ever match `docs/release/CHANGELOG.md` (written at delivery and by the maintenance/release skills). A build-output deny whose folder name could collide with it (e.g. `release/`) is **anchored to the project root** — `Write(release/**)`, never the unanchored `Write(**/release/**)`. Keep this anchoring when adding deny patterns.
 
