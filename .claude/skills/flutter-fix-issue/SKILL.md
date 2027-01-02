@@ -27,7 +27,7 @@ The fix plan `docs/plans/NNN-fix-<slug>.md` fully ticked + the corrected file(s)
 
 Read the actual error before touching code. Classify, then act in this order:
 
-### 1. Analyzer / lint error (`flutter analyze`, `dart run custom_lint`)
+### 1. Analyzer / lint error (`flutter analyze`, `dart analyze --fatal-infos`)
 
 - Read the exact message + `file:line`. Most are precise (missing import, type mismatch, dead code, unused, Riverpod lint).
 - Fix the cause (correct the type, add the import, remove the unused symbol) — **do not** add `// ignore:` to silence it unless the lint is genuinely wrong and you justify it in a comment.

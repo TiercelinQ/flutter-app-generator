@@ -53,7 +53,7 @@ claude-flutter-framework/
     │   ├── flutter-refactor-code/   # Restructurer sous validation explicite uniquement
     │   ├── flutter-migrate-design/  # Convertir une app v1.x vers le design system v2.1 (mode framework)
     │   ├── flutter-release/         # Figer une version SemVer depuis le changelog cumulé
-    │   ├── flutter-run-tests/       # Vérification exécutable (analyze, custom_lint, tests)
+    │   ├── flutter-run-tests/       # Vérification exécutable (analyze, lints Riverpod, tests)
     │   ├── flutter-load-project/    # Chargement d'un projet existant
     │   ├── flutter-generate-readme/ # Génération README.md projet existant
     │   ├── flutter-save-session/    # Sauvegarde de session
@@ -78,7 +78,7 @@ claude-flutter-framework/
 | **Specs persistées**           | Phases 1→4 écrivent `docs/specs/01-scoping.md` … `05-solution-design.md` (dans la langue de l'utilisateur), puis le plan `docs/plans/000-create-<app>.md`.                                                                                                    |
 | **Contrat = source de vérité** | `docs/specs/04-architect.md` relu par `/flutter-load-project`, `/flutter-show-contract`, `/flutter-add-feature`, `/flutter-refactor-code`.                                                               |
 | **Skills de maintenance**      | `flutter-trace-feature`, `flutter-add-feature`, `flutter-fix-issue`, `flutter-refactor-code`, `flutter-migrate-design`, `flutter-release`, `flutter-run-tests` avec arbres de décision et anti-patterns. |
-| **Vérification exécutable**    | `references/rules/verification.md` : analyze, custom_lint, build_runner, tests - échec bloquant.                                                                                                                    |
+| **Vérification exécutable**    | `references/rules/verification.md` : analyze, lints Riverpod, build_runner, tests - échec bloquant.                                                                                                                 |
 | **Mémoire native**             | `/flutter-save-memory` écrit dans la mémoire native Claude Code + `MEMORY.md`.                                                                                                                           |
 
 ---
@@ -135,7 +135,7 @@ Arborescence + rôle de chaque fichier + **tableau des providers** (provider →
 
 ### Phase 5 - Development
 
-Le plan est exécuté tâche par tâche par le sous-agent `flutter-executor` (Sonnet), qui suit chaque sous-tâche à la lettre et coche au fur et à mesure. Annonce `Tâche N/[total] - [titre]`. Enchaînement automatique, arrêt seulement sur blocage (échec après 2 tentatives, écart au contrat, hypothèse métier, environnement manquant). Vérification rapide à chaque tâche, complète en fin de plan. Puis fichiers de livraison : README (build_runner, custom_lint, build APK, installation et désinstallation selon la méthode choisie en Phase 1), `CLAUDE.md`, changelog, `settings.json`, session S0. `tool/seed.dart` (jeu de données cohérent) est la dernière tâche du plan si une base est présente. Les fichiers `.g.dart` ne sont jamais livrés (générés par build_runner).
+Le plan est exécuté tâche par tâche par le sous-agent `flutter-executor` (Sonnet), qui suit chaque sous-tâche à la lettre et coche au fur et à mesure. Annonce `Tâche N/[total] - [titre]`. Enchaînement automatique, arrêt seulement sur blocage (échec après 2 tentatives, écart au contrat, hypothèse métier, environnement manquant). Vérification rapide à chaque tâche, complète en fin de plan. Puis fichiers de livraison : README (build_runner, lints Riverpod, build APK, installation et désinstallation selon la méthode choisie en Phase 1), `CLAUDE.md`, changelog, `settings.json`, session S0. `tool/seed.dart` (jeu de données cohérent) est la dernière tâche du plan si une base est présente. Les fichiers `.g.dart` ne sont jamais livrés (générés par build_runner).
 
 ---
 
@@ -182,7 +182,7 @@ Claude lit `docs/specs/04-architect.md` (priorité), sinon le README, sinon le c
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # .g.dart
 flutter analyze              # 0 issue
-dart run custom_lint         # lints Riverpod
+dart analyze --fatal-infos   # lints Riverpod (flutter analyze peut en manquer)
 flutter test                 # si tests existants uniquement
 flutter build apk --debug    # smoke de compilation (debug) ; --release / appbundle seulement si APK release signé / AAB choisi (phase 1)
 ```

@@ -6,7 +6,7 @@
       "Bash(flutter pub get:*)",
       "Bash(flutter build apk --debug)",
       "Bash(dart run build_runner build:*)",
-      "Bash(dart run custom_lint:*)",
+      "Bash(dart analyze:*)",
       "Read",
       "Write",
       "Edit"

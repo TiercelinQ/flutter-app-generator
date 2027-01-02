@@ -189,5 +189,5 @@ Which command(s) to run for a given intent. The **generation pipeline** (p1→p5
   - Understand / audit the code — `/flutter-trace-feature`
   - Refresh the README — `/flutter-generate-readme`
   - Cut a release / prepare a release build — `/flutter-release` (turns the accumulated `docs/release/CHANGELOG.md` `[Unreleased]` entries into a dated SemVer version)
-- **Verify on demand** — `/flutter-run-tests` (pub get · build_runner · analyze · custom_lint · build).
+- **Verify on demand** — `/flutter-run-tests` (pub get · build_runner · analyze · Riverpod lints · build).
 - **End of session** — `/flutter-save-session`; remember a lesson not to repeat — `/flutter-save-memory`.

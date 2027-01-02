@@ -81,7 +81,7 @@ Flutter stable SDK · Dart 3 · an Android device or emulator (USB debugging ena
 
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs # .g.dart files, not in Git: run it after each clone
-dart run custom_lint # Riverpod lints
+dart analyze --fatal-infos # Riverpod lints
 dart run flutter_launcher_icons # if an icon was provided
 [Then the 4 install methods, USB direct first — see @references/rules/config.md §Installation methods.
 Highlight the one chosen in Phase 1. Signing/keystore steps only for Signed release APK / Play Store AAB.

@@ -13,7 +13,7 @@ When the environment allows it (Flutter SDK available), these commands are **man
 flutter pub get                                       # dependencies resolve
 dart run build_runner build --delete-conflicting-outputs   # .g.dart generated, no conflict
 flutter analyze                                       # MUST report "No issues found"
-dart run custom_lint                                  # Riverpod lints clean (not covered by flutter analyze)
+dart analyze --fatal-infos                            # Riverpod lints clean (flutter analyze can miss some of them)
 flutter test                                          # ONLY if tests enabled in Phase 1 / test/ exists — otherwise skip
 flutter build apk --debug                             # compile smoke (debug); --release / `appbundle` only if a Signed release APK / Play Store AAB was selected (Phase 1)
 ```
@@ -22,13 +22,14 @@ flutter build apk --debug                             # compile smoke (debug); -
 
 | Level | Commands | When |
 | ----- | -------- | ---- |
-| Quick | `dart run build_runner build --delete-conflicting-outputs` if the task touched a file with a `part '*.g.dart'` line, `flutter gen-l10n` if it touched an ARB file, then `flutter analyze` + `dart run custom_lint` | End of every parent task of a plan, from T2 of the creation plan on (`@references/rules/plan.md`). Blocking. |
-| Full | `flutter pub get`, `build_runner`, `flutter analyze`, `dart run custom_lint`, `flutter test` (if tests), `flutter build apk --debug` (or the release build of the chosen method) | End of a plan, and right after a parent task that touches the dependencies or the Android build (`pubspec.yaml`, `android/`). T1 of the creation plan runs `flutter pub get` only. |
+| Quick | `dart run build_runner build --delete-conflicting-outputs` if the task touched a file with a `part '*.g.dart'` line, `flutter gen-l10n` if it touched an ARB file, then `flutter analyze` + `dart analyze --fatal-infos` | End of every parent task of a plan, from T2 of the creation plan on (`@references/rules/plan.md`). Blocking. |
+| Full | `flutter pub get`, `build_runner`, `flutter analyze`, `dart analyze --fatal-infos`, `flutter test` (if tests), `flutter build apk --debug` (or the release build of the chosen method) | End of a plan, and right after a parent task that touches the dependencies or the Android build (`pubspec.yaml`, `android/`). T1 of the creation plan runs `flutter pub get` only. |
 
 Cadence inside a plan: the static read-through of §B after every sub-task (items 1 to 9 and the matching per-domain checks), the quick verification at the end of every parent task, the full verification as above. Outside a plan (`/flutter-run-tests`, release), run the full verification.
 
 Rules:
 - A non-zero exit or any reported issue is a failure → fix the root cause, do not silence the rule. Re-run until clean.
+- **`dart analyze --fatal-infos`**: exit code 4 or no end after 5 minutes means that the Riverpod plugin did not start, not that the code is wrong (`@references/rules/config.md` § `analysis_options.yaml`). Report it, never count it as clean.
 - **`flutter test`**: run only if tests were enabled in Phase 1 / `test/` contains tests. **Do not create tests if the project has none** — only run what exists.
 - If the Flutter SDK is **not** available in the environment, say so explicitly, fall back to the static checks below (read-through), and tell the user which commands they must run themselves before considering the work verified. Never claim a clean analyzer you could not run.
 - Quote the relevant command output as proof when reporting completion.

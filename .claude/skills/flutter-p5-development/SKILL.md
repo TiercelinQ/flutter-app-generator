@@ -82,7 +82,7 @@ Once the executor reports the last task `done`:
   ```
   flutter pub get
   dart run build_runner build --delete-conflicting-outputs   # .g.dart files, not in Git: run it after each clone
-  dart run custom_lint                   # Riverpod lints
+  dart analyze --fatal-infos             # Riverpod lints
   dart run flutter_launcher_icons        # if icon provided
   ```
 
