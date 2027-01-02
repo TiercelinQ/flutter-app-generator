@@ -48,7 +48,7 @@ Start with the objective, then establish the project root (folder name → locat
    - **Database**: `SQLite` (recommended, sqflite) · `local JSON` · `none`.
    - **Rich text editing** (bold, lists, headings — flutter_quill): `No` (recommended, unless a real need) · `Yes`.
    - **FR/EN i18n** (FR by default): `No` (recommended, unless a real EN need) · `Yes`.
-   - **Orientation**: `portrait only` (recommended) · `portrait + landscape`.
+   - **Orientation**: `portrait only` (recommended; say in the option that Android 16 and later ignore it on tablets and unfolded foldables) · `portrait + landscape`.
 3. **`AskUserQuestion` — call 2** (4 questions):
    - **Design system**: `Framework` (recommended — opinionated stroke-based skin: tokens, accent-tinted neutrals, Lucide icons, custom toasts/dialogs) · `Material 3 native` (standard Material: `ColorScheme.fromSeed`, native components, Material Icons). Drives Phase 1 §2 (palette vs seed) and the whole UI of the build. Native mode is **Flutter only** and defined in `@references/rules/native-design.md`. Recorded as `designSystem: framework | native` in the spec.
    - **Application icon**: `No` (recommended — Flutter default, can be added later) · `Yes`. If `Yes`, ask the 1024×1024 PNG path as free-form text.
