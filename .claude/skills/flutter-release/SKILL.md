@@ -58,7 +58,7 @@ Show the accumulated `[Unreleased]` entries above the question so the user decid
 
 ## Step 4 — Apply the release
 
-On confirmation, using the chosen version `NEW` (`x.y.z` form) and the session date `<YYYY-MM-DD>`, run `node "${CLAUDE_SKILL_DIR}/../../scripts/bump-release.mjs" <project-root> <major|minor|patch|NEW> --date <YYYY-MM-DD>`: it applies items 1 to 4 below, lists the modified files on stderr and prints the released block on stdout (the release note of step 5). If Node is not available or the script exits 4, apply them by hand:
+On confirmation, using the chosen version `NEW` (`x.y.z` form) and the session date `<YYYY-MM-DD>`, run `node "${CLAUDE_SKILL_DIR}/../../scripts/bump-release.mjs" <project-root> <major|minor|patch|NEW> --date <YYYY-MM-DD>`: it applies items 1 to 4 below, lists the modified files on stderr, names any file whose version line it did not find (fix that line by hand), and prints the released block on stdout (the release note of step 5). If Node is not available or the script exits 4, apply them by hand:
 
 1. In `docs/release/CHANGELOG.md`: rename `## [Unreleased]` content into a new block `## [NEW] - <YYYY-MM-DD>` (keep the category order Added/Changed/Fixed/Removed/Security), and insert a fresh empty `## [Unreleased]` above it. The block uses the `x.y.z` form — **no `+N`** in the changelog.
 2. Bump the **canonical** version: `pubspec.yaml` `version` → `NEW+<N+1>`. Keep the `x.y.z` part = `NEW` **and increment the Android build number** `N` → `N+1` (Android requires a monotonically increasing build number — `@references/rules/versioning.md`).
