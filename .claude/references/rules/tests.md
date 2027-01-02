@@ -6,11 +6,10 @@ Conditional — enabled if Phase 1 tests = `Yes`.
 
 If enabled:
 - `test/` folder mandatory in the architectural contract (Phase 4).
-- Dedicated extra batch in Phase 5 (Small: 4 batches · Medium/Large: 5 batches).
-- Dev dependencies added (`mocktail`; `flutter_test` and `integration_test` ship with the SDK).
+- In the creation plan (`@references/rules/plan.md` § 5): the dev dependencies in T1 (`mocktail`, and `sqflite_common_ffi` if SQLite; `flutter_test` and `integration_test` ship with the SDK), then a tests sub-task in T2 and in each feature task (the tests listed in its solution design entry).
 
 If disabled:
-- No `test/` folder, no extra batch. Batch count unchanged (Small: 3 · Medium/Large: 4).
+- No `test/` folder, no tests sub-task in the plan.
 
 ---
 

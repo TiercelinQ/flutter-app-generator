@@ -79,7 +79,7 @@ In native mode the generated tree changes only in `presentation/` + `application
 
 ## 9. Unchanged across both modes
 
-Layers (`data`/`application`/`presentation`), Riverpod codegen, SQLite + migrations, security (parameterized SQL, secrets, permissions), i18n, calibration, packaging/install methods, and the structural layout (retained composition).
+Layers (`data`/`application`/`presentation`), Riverpod codegen, SQLite + migrations, security (parameterized SQL, secrets, permissions), i18n, plans, packaging/install methods, and the structural layout (retained composition).
 
 ## Integrity verification
 
