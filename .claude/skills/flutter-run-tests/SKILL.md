@@ -41,7 +41,7 @@ A short report in the user's language stating what passed, with command output a
 
 ## Test creation policy
 
-- Tests are opt-in at Phase 1. If enabled, the suite (`flutter_test` + `mocktail`) was delivered by the tests sub-task of each feature task of the creation plan - run it (`flutter test`).
+- Tests are opt-in at Phase 1. If enabled, the suite (`flutter_test` + `mocktail`) was delivered by the tests sub-task of each task of the creation plan - run it (`flutter test`).
 - **Do not create a test suite if the project has none** (Phase 1 tests = No). Run only what exists under `test/`.
 - If the user **explicitly asks** to add tests later: follow `@references/rules/tests.md` (`flutter_test` + `mocktail`, `ProviderContainer` overrides, widget smoke, in-memory/temp DB). Confirm scope, then add `mocktail` to `dev_dependencies`.
 
