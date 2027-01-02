@@ -151,7 +151,7 @@ dart run flutter_launcher_icons   # if an icon was provided in Phase 1
 
 ## Installation methods
 
-The install method is chosen in **Phase 1**. It does not change the generated `lib/` code — only the final build/install steps and whether a keystore is delivered. **Signing is opt-in**: the keystore (`keytool`), `android/key.properties`, and the `signingConfigs` block in `android/app/build.gradle` are delivered **only** for methods C (Signed release APK) and D (Play Store AAB). Methods A and B need no keystore. The generated README documents all four; the chosen one is highlighted.
+The install method is chosen in **Phase 1**. It does not change the generated `lib/` code — only the final build/install steps and whether a keystore is delivered. **Signing is opt-in**: the `signingConfigs` block in `android/app/build.gradle.kts` is delivered, and the keystore (`keytool`) and `android/key.properties` are needed, **only** for methods C (Signed release APK) and D (Play Store AAB). The user creates these two files: they hold passwords, Claude never writes them. Methods A and B need no keystore. The generated README documents all four; the chosen one is highlighted.
 
 ### A — USB direct (`flutter run` / `flutter install`) — default, no signing
 
@@ -183,7 +183,7 @@ Keystore, once per project:
 ```
 keytool -genkey -v -keystore android/app/release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias release
 ```
-`android/key.properties` (gitignored) + `signingConfigs` block in `android/app/build.gradle` — delivered commented by plan task T1 **only when this method (or D) is selected**.
+`android/key.properties` (gitignored), written by the user from the model given in the README, and the `signingConfigs` block in `android/app/build.gradle.kts`, delivered commented by plan task T1 **only when this method (or D) is selected**.
 ```
 flutter build apk --release       # build/app/outputs/flutter-apk/app-release.apk
 ```
